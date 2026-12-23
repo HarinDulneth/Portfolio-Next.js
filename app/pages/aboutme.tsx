@@ -1,190 +1,146 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useInView } from "framer-motion";
-import Image from "next/image";
-import { Lens } from "@/app/components/ui/lens";
-import { Bot, BrainCircuit, Server, GitBranch } from "lucide-react";
-import InteractiveShader from "@/app/components/ui/crystal-shader";
-import { SkillHoverCard } from "@/app/components/ui/skill-hover-card";
-import { TextScramble } from "@/app/components/ui/text-scramble";
+import { Download } from "lucide-react";
+import AgentLoop from "@/app/components/ui/agent-loop";
+import { HEADER_BUTTON_ON_DARK, SECTION_X } from "@/app/components/ui/section-heading";
+
+interface FocusCard {
+  text: string;
+  image: string;
+  href: string;
+}
+
+// Three focus areas, written like the reference cards: one sentence each, opening with a verb
+const CARDS: FocusCard[] = [
+  {
+    text: "Explore my AI and machine learning work, from PyTorch models to LLM-powered apps",
+    image: "/about/ai.jpg",
+    href: "https://github.com/HarinDulneth?tab=repositories",
+  },
+  {
+    text: "See how I design, build and ship production-grade software as an engineer at Codimite",
+    image: "/about/production.jpg",
+    href: "https://github.com/harin-dulneth-codimite",
+  },
+  {
+    text: "Learn how I keep releases reliable with Git, Docker and CI/CD pipelines",
+    image: "/about/devops.jpg",
+    href: "https://github.com/harin-dulneth-codimite",
+  },
+];
+
+/** Arrow-outward glyph used by the reference cards (24px) */
+function ArrowOutward() {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden fill="currentColor">
+      <path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z" />
+    </svg>
+  );
+}
 
 export default function About() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-  const [hovering, setHovering] = useState(false);
-  const [cardHovered, setCardHovered] = useState(false);
-  const headingRef = useRef(null);
-  const isHeadingInView = useInView(headingRef, { amount: 0.5 });
+  // Cards fade up one after another the first time they scroll into view (1s, staggered 0.3s)
+  const listRef = useRef<HTMLUListElement>(null);
+  const [shown, setShown] = useState(false);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          setIsVisible(entry.isIntersecting);
-        });
-      },
-      { threshold: 0.15 },
-    );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
+    const list = listRef.current;
+    if (!list) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(true);
+      return;
     }
-
-    return () => observer.disconnect();
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    io.observe(list);
+    return () => io.disconnect();
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col items-center bg-black py-16 px-4 sm:px-8">
-      {/* Heading */}
-      <div ref={headingRef}>
-        <TextScramble
-          as="h2"
-          className="font-orbitron text-white text-4xl sm:text-5xl md:text-5xl font-bold mb-15 tracking-wide pb-15"
-          trigger={isHeadingInView}
-        >
-          About Me
-        </TextScramble>
+    <>
+      {/* Focus cards (reference colours: white cards, #DADCE0 border, #202124 text, black arrow) */}
+      <div data-theme="light" className={`bg-white pt-[60px] pb-[60px] lg:pt-[72px] lg:pb-20 ${SECTION_X}`}>
+        <ul ref={listRef} className="mx-auto grid max-w-[1296px] gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-16">
+          {CARDS.map((card, i) => (
+            <li
+              key={card.image}
+              style={{
+                opacity: shown ? 1 : 0,
+                transform: shown ? "none" : "translateY(60px)",
+                transition: `opacity 1s ease-in-out ${0.3 * (i + 1)}s, transform 1s ease-in-out ${0.3 * (i + 1)}s`,
+              }}
+            >
+              <a
+                href={card.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative flex h-full flex-col overflow-hidden rounded-lg bg-white outline-none transition-shadow duration-300 hover:shadow-[0_4px_16px_rgba(60,64,67,0.08),0_16px_40px_-8px_rgba(60,64,67,0.16)] focus-visible:shadow-[0_0_0_2px_#000]"
+              >
+                {/* 1px border that fades out on hover, as on the reference */}
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 z-10 rounded-lg border border-[#DADCE0] transition-colors duration-300 group-hover:border-transparent"
+                />
+                <div className="aspect-[389/218] overflow-hidden rounded-t-lg">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={card.image}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col px-6 pt-6 pb-8">
+                  <p className="text-xl leading-7 font-normal text-[#202124]">{card.text}</p>
+                  <span className="mt-auto self-end pt-[15px] text-black">
+                    <ArrowOutward />
+                  </span>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      {/* Main layout wrapper */}
-      <div
-        ref={sectionRef}
-        className="relative w-full max-w-[1200px]"
-        style={{ minHeight: "580px" }}
-      >
-        {/* Glow stripe — hidden on mobile, revealed on card hover on desktop */}
-        <div
-          className="pointer-events-none absolute hidden md:flex items-end justify-center"
-          style={{
-            left: "247px",
-            right: "0",
-            bottom: "-75px",
-            height: "70px",
-            borderRadius: "0 0 28px 28px",
-            background: "linear-gradient(90deg, #7B2FBE, #9B59B6, #7B2FBE)",
-            boxShadow:
-              "0 20px 60px -10px rgba(123,47,190,0.8), 0 10px 30px -5px rgba(155,89,182,0.6)",
-            zIndex: 1,
-            opacity: cardHovered ? 1 : 0,
-            transition: "opacity 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)",
-          }}
-        >
-          <span className="font-inter text-black text-xs font-normal pb-1 tracking-wide">
-            Ask anything from my AI assistant{" "}
-            <Bot className="inline h-3.5 w-3.5 ml-1" />
-          </span>
-        </div>
-
-        {/* Wrapper for card + content — lifts up on hover */}
-        <div
-          onMouseEnter={() => setCardHovered(true)}
-          onMouseLeave={() => setCardHovered(false)}
-          style={{
-            position: "relative",
-            transform: cardHovered ? "translateY(-25px)" : "translateY(0)",
-            transition: "transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)",
-            zIndex: 2,
-          }}
-        >
-          {/* Card background — flat color base (desktop only) */}
-          <div
-            className="absolute rounded-[28px] shadow-2xl hidden md:block"
-            style={{
-              top: "-45px",
-              left: "247px",
-              right: "0",
-              bottom: "-70px",
-              background: "#171717",
-            }}
-          />
-          {/* Radial gradient overlay — fades in on hover (desktop only) */}
-          <div
-            className="absolute rounded-[28px] hidden md:block"
-            style={{
-              top: "-45px",
-              left: "247px",
-              right: "0",
-              bottom: "-80px",
-              background:
-                "radial-gradient(120% 120% at 30% 10%, #1a1a1a 0%, #0f0f10 60%, #0b0b0c 100%)",
-              opacity: cardHovered ? 1 : 0,
-              transition: "opacity 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)",
-            }}
-          />
-
-          {/* Content layer */}
-          <div className="relative z-10 flex flex-col md:flex-row">
-            {/* Left: Image */}
-            <div className="flex-shrink-0 pt-10 w-full md:w-[320px] lg:w-[380px]">
-              <div className="rounded-2xl overflow-hidden shadow-2xl aspect-[3/4] relative">
-                <Lens hovering={hovering} setHovering={setHovering}>
-                  <Image
-                    src="/pro_.png"
-                    alt="Harin Dulneth"
-                    width={380}
-                    height={507}
-                    className="object-cover w-full h-full"
-                    sizes="(max-width: 768px) 100vw, 380px"
-                    priority
-                  />
-                </Lens>
-              </div>
+      {/* Introduction (reference: black promo with text on the left and an animation on the right) */}
+      <div className={`bg-black py-[92px] lg:py-[120px] ${SECTION_X}`}>
+        <div className="mx-auto grid max-w-[1070px] items-center gap-12 md:grid-cols-2 md:gap-16">
+          <div className="md:max-w-[503px]">
+            <h2 className="text-balance text-[28px] leading-9 font-normal tracking-[-0.5px] text-white sm:text-[40px] sm:leading-[48px] lg:text-[48px] lg:leading-[56px]">
+              Turning AI ideas into production software
+            </h2>
+            <p className="mt-4 text-base leading-6 text-white md:text-lg md:leading-7">
+              I&apos;m Harin Dulneth, a Computer Science undergraduate specialising in AI and an Associate Software
+              Engineer at Codimite. I enjoy working with a team to solve complex problems and ship reliable products.
+            </p>
+            <div className="mt-6">
+              <a href="/Harin_Dulneth.pdf" download="Harin_Dulneth_CV.pdf" className={`group ${HEADER_BUTTON_ON_DARK}`}>
+                Download my CV
+                {/* The download arrow drops in on hover (or keyboard focus): the slot opens, then the arrow
+                    slides down into it. -ml-2 cancels the button's gap while the slot is closed */}
+                <span
+                  aria-hidden
+                  className="-ml-2 flex w-0 overflow-hidden transition-[width,margin] duration-300 ease-out group-hover:ml-0 group-hover:w-4 group-focus-visible:ml-0 group-focus-visible:w-4 motion-reduce:transition-none"
+                >
+                  <Download className="h-4 w-4 shrink-0 -translate-y-2 opacity-0 transition duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-hover:delay-75 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none" />
+                </span>
+              </a>
             </div>
+          </div>
 
-            {/* Right: Single intro box — Hello There + line + I'm a ... */}
-            <div className="flex flex-col flex-1 mt-5 gap-5">
-              <div
-                className="mx-0 md:mx-10"
-                style={{
-                  transform: isVisible ? "translateY(0)" : "translateY(20px)",
-                  opacity: isVisible ? 1 : 0,
-                  transition:
-                    "transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.8s ease",
-                }}
-              >
-                <div className="gradient-card p-[2px] rounded-2xl">
-                  <div className="group/intro relative overflow-hidden bg-[#0A0A0A] px-6 py-6 sm:px-8 sm:py-7 md:px-10 md:py-8 transition-colors duration-300 rounded-2xl">
-                    <p className="relative z-10 font-inter text-white/85 text-lg sm:text-2xl font-medium">
-                      Hello There!
-                    </p>
-                    <div className="relative z-10 mt-4 mb-5 -mx-6 w-[calc(100%+3rem)] sm:-mx-8 sm:w-[calc(100%+4rem)] md:-mx-10 md:w-[calc(100%+5rem)]">
-                      <div className="h-px bg-white/10 transition-colors duration-300" />
-                    </div>
-                    <p className="relative z-10 font-inter text-white/75 text-sm sm:text-base md:text-lg leading-relaxed">
-                      I'm Harin Dulneth, a Computer Science undergraduate
-                      specializing in Artificial Intelligence with a strong
-                      interest in AI developments and applied Machine Learning
-                      and a solid foundation in full-stack development. I truly
-                      enjoy teamwork - collaborating to solve complex problems
-                      and build innovative solutions.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Skills cards — stack on mobile, 3 cols on sm+ */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mx-0 md:mx-8 mt-4">
-                <SkillHoverCard
-                  title="AI / ML & LLM"
-                  description="Familiar with AI/ML workflows using Python, PyTorch/TensorFlow, and LLM ecosystems (Hugging Face and Groq APIs), including model integration."
-                  icon={<BrainCircuit className="w-5 h-5" />}
-                />
-                <SkillHoverCard
-                  title=".NET & REST APIs"
-                  description="Experienced with .NET/C# and building RESTful APIs, alongside JavaScript/TypeScript, React, and Node.js for full-stack development."
-                  icon={<Server className="w-5 h-5" />}
-                />
-                <SkillHoverCard
-                  title="Git & DevOps"
-                  description="Proficient with Git/GitHub, Docker, and CI/CD pipelines. Comfortable with SQL/NoSQL databases including Supabase and MongoDB."
-                  icon={<GitBranch className="w-5 h-5" />}
-                />
-              </div>
-            </div>
+          <div className="h-[280px] md:h-[320px]">
+            <AgentLoop />
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

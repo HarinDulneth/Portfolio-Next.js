@@ -1,41 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { usePreloaderDone } from "./page-wrapper";
-
-// Custom hook for load-based animation — gated on preloader completion
-const useLoadAnimation = (duration: number = 5000, delay: number = 500, enabled: boolean = true) => {
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    if (!enabled) return;
-
-    const timer = setTimeout(() => {
-      const startTime = Date.now();
-
-      const animate = () => {
-        const elapsed = Date.now() - startTime;
-        const rawProgress = Math.min(elapsed / duration, 1);
-
-        // Ease out cubic for smooth animation
-        const easedProgress = 1 - Math.pow(1 - rawProgress, 3);
-        setProgress(easedProgress);
-
-        if (rawProgress < 1) {
-          requestAnimationFrame(animate);
-        }
-      };
-
-      requestAnimationFrame(animate);
-    }, delay);
-
-    return () => clearTimeout(timer);
-  }, [duration, delay, enabled]);
-
-  return progress;
-};
 
 // Animated Signature Component
 interface AnimatedSignatureProps {
@@ -44,29 +11,7 @@ interface AnimatedSignatureProps {
 
 const AnimatedSignature: React.FC<AnimatedSignatureProps> = ({ isLight = false }) => {
   const svgRef = useRef<SVGSVGElement>(null);
-  const preloaderDone = usePreloaderDone();
-  const animationProgress = useLoadAnimation(5000, 500, preloaderDone); // 5s duration, 0.5s delay, gated on preloader
-
-  useEffect(() => {
-    if (svgRef.current) {
-      const paths = svgRef.current.querySelectorAll(
-        "path"
-      ) as NodeListOf<SVGPathElement>;
-
-      paths.forEach((path: SVGPathElement, index: number) => {
-        const delay = index * 0.5; // Stagger delay between paths (0.3 = 30% of total animation)
-        const adjustedProgress = Math.max(
-          0,
-          Math.min(1, (animationProgress - delay) / (1 - delay))
-        );
-
-        // For filled paths, we'll use a clip-path animation instead
-        const clipValue = `inset(0 ${100 - adjustedProgress * 100}% 0 0)`;
-        path.style.clipPath = clipValue;
-        path.style.opacity = adjustedProgress > 0 ? "1" : "0";
-      });
-    }
-  }, [animationProgress]);
+  // Shown fully drawn: the draw-on animation was removed
 
   return (
     <Link

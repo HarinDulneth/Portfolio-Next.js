@@ -1,21 +1,24 @@
 import Navbar from "../components/ui/navbar";
-import HeroSection from "../components/ui/herosection";
-import CombinedDarkVeilWaves from "../components/ui/combine-backround";
-import { CVButton } from "../components/ui/cv-button";
+import HeroIllustration from "../components/ui/hero-illustration";
 
+/*
+ * Hero: pale blue page, full-width header, a centred three-line headline with one gradient word,
+ * and the line-art scene below it (see hero-illustration.tsx).
+ */
 export default function Home() {
   return (
-    <div className="min-h-screen w-full overflow-x-hidden relative">
-      <div className="absolute inset-0 w-full h-50% bg-black overflow-hidden pointer-events-none z-10">
-        <CombinedDarkVeilWaves />
-      </div>
+    <div className="relative w-full overflow-hidden bg-[#F4F9FF]">
       <Navbar />
-      <HeroSection />
 
-      {/* CV Download Button */}
-      <div className="absolute bottom-15 left-1/2 -translate-x-1/2 z-20">
-        <CVButton />
+      <div className="px-6 pt-24 text-center md:pt-[112px]">
+        <h1 className="mx-auto max-w-[900px] text-[clamp(28px,8.4vw,36px)] leading-[1.15] font-normal tracking-[-0.8px] text-balance text-black sm:text-5xl sm:leading-[56px] sm:tracking-[-1px] lg:text-[60px] lg:leading-[64px] lg:tracking-[-1.2px]">
+          Transforming concepts <br />
+          into seamless <br />
+          <span className="hero-gradient-text">experiences</span>
+        </h1>
       </div>
+
+      <HeroIllustration />
     </div>
   );
 }

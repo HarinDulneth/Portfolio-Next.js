@@ -1,280 +1,167 @@
 "use client";
-import { useRef, useState } from "react";
-import { useInView } from "framer-motion";
-import { Card, CardContent, CardHeader } from "../components/ui/card-ach";
-import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
-import { MatrixText } from "../components/ui/matrix-text";
-import { TextShimmer } from "../components/ui/text-shimmer";
+
+import { useEffect, useState } from "react";
+import { ArrowUpRight, X } from "lucide-react";
+import { HEADER_BUTTON, HEADER_GAP, SECTION_X, SECTION_Y, SectionHeading } from "../components/ui/section-heading";
+
+interface Award {
+  label: string;
+  text: string;
+  bg: string;
+  link: string;
+  image?: string;
+  imageAlt?: string;
+  imagePosition?: string;
+}
+
+// Tile colours from the reference "Search in new ways" tiles: Google blue, red, green and yellow 50
+
+const kelani: Award = {
+  label: "1st Place · Kelani Xtreme",
+  text: "Led the team to 1st place at Kelani Xtreme, a 5-hour IEEE hackathon at the University of Kelaniya.",
+  bg: "#E8F0FE",
+  link: "https://www.linkedin.com/posts/harin-dulneth-1b8455352_kelanixtreme-programmingcompetition-ieee-activity-7385370553915969536-VNoj?utm_source=share&utm_medium=member_desktop&rcm=ACoAAFf8x9wBHMeYKNE2KP6ojgr1V-VwQenN5vo",
+  image: "/IMG-20251022-WA0000.jpg",
+  imageAlt: "Kelani Xtreme hackathon winners",
+  imagePosition: "50% 40%",
+};
+
+const aithon: Award = {
+  label: "AITHON 2026 · Top 30",
+  text: "Made the MVP phase (top 30 of 75+ teams), leading my team to build CuraNex, an AI demand forecasting platform.",
+  bg: "#FCE8E6",
+  link: "https://www.linkedin.com/posts/harin-dulneth-1b8455352_designathon-ix25-firstdesignathon-activity-7412934376746979328-Ki-X?utm_source=share&utm_medium=member_desktop&rcm=ACoAAFf8x9wBHMeYKNE2KP6ojgr1V-VwQenN5vo",
+};
+
+const spiritx: Award = {
+  label: "SpiritX 2025 · Stage 01",
+  text: "Led Team Telusko through Stage 01 Xcelerate of SpiritX 2025, an inter-university development competition.",
+  bg: "#E6F4EA",
+  link: "https://www.linkedin.com/posts/harin-dulneth-1b8455352_spiritx2025-xcelerate-teamtelusko-activity-7381208988702650368-XYD_?utm_source=share&utm_medium=member_desktop&rcm=ACoAAFf8x9wBHMeYKNE2KP6ojgr1V-VwQenN5vo",
+};
+
+const fctsrs: Award = {
+  label: "Research · FCTSRS 2025",
+  text: "Presented Nexus, a centralized project management platform, at FCTSRS 2025, where I led backend development.",
+  bg: "#FEF7E0",
+  link: "https://www.linkedin.com/posts/harin-dulneth-1b8455352_fctsrs2025-universityofkelaniya-research-activity-7387117470098141184-69Rl?utm_source=share&utm_medium=member_desktop&rcm=ACoAAFf8x9wBHMeYKNE2KP6ojgr1V-VwQenN5vo",
+  image: "/1761225956269.jpg",
+  imageAlt: "Presenting Nexus at FCTSRS 2025",
+  imagePosition: "60% 50%",
+};
+
+const LINKEDIN = "https://www.linkedin.com/in/harin-dulneth-1b8455352/";
+
+/**
+ * Tile in the reference "Search in new ways" style: 36/40px padding, optional 390x218 photo,
+ * uppercase eyebrow, 20/28 sentence and a centred 24px arrow. The whole tile opens the post;
+ * the photo sits above that link and opens the full-size viewer instead.
+ */
+function AwardTile({ award, onOpenImage }: { award: Award; onOpenImage: (src: string) => void }) {
+  const tall = Boolean(award.image);
+  return (
+    <div
+      className={`relative flex flex-col items-center justify-end rounded-lg px-6 py-9 text-center sm:px-10 ${
+        tall ? "md:min-h-[442px]" : "md:min-h-[224px]"
+      }`}
+      style={{ background: award.bg }}
+    >
+      {award.image && (
+        <button
+          type="button"
+          onClick={() => onOpenImage(award.image!)}
+          className="group relative z-10 mb-6 block w-full max-w-[390px] overflow-hidden rounded-xl"
+          aria-label={`Enlarge photo: ${award.imageAlt}`}
+        >
+          <img
+            src={award.image}
+            alt={award.imageAlt}
+            loading="lazy"
+            className="aspect-[390/218] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            style={{ objectPosition: award.imagePosition }}
+          />
+        </button>
+      )}
+
+      <p className="pb-4 text-sm leading-6 font-medium tracking-[0.5px] text-[#202124] uppercase">{award.label}</p>
+      <h3 className="max-w-[556px] pb-2 text-xl leading-7 font-normal text-[#202124]">
+        <a
+          href={award.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-black"
+        >
+          {award.text}
+        </a>
+      </h3>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="#000" aria-hidden>
+        <path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z" />
+      </svg>
+    </div>
+  );
+}
 
 export default function Awards() {
-  const headingRef = useRef(null);
-  const isInView = useInView(headingRef, { amount: 0.5 });
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
-  const openImageModal = (imageSrc: string) => {
-    setSelectedImage(imageSrc);
+  useEffect(() => {
+    if (!selectedImage) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSelectedImage(null);
     document.body.style.overflow = "hidden";
-  };
-
-  const closeImageModal = () => {
-    setSelectedImage(null);
-    document.body.style.overflow = "unset";
-  };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "unset";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [selectedImage]);
 
   return (
-    <section className="min-h-screen py-20 md:py-40">
-      <div className="mx-auto max-w-7xl space-y-8 px-6 md:space-y-16">
-        <div className="relative z-10 mx-auto max-w-4xl space-y-5 text-center md:space-y-10">
-          <div ref={headingRef}>
-            <MatrixText
-              text="Awards and Winnings"
-              className="text-4xl font-medium lg:text-5xl font-orbitron"
-              trigger={isInView}
-            />
+    <section data-theme="light" className={`bg-[#F8F9FA] ${SECTION_Y} ${SECTION_X}`}>
+      <div className="mx-auto max-w-[1296px]">
+        <SectionHeading
+          title="Awards and winnings"
+          subtitle="Hackathons, research showcases and competitions where I've led teams and built under pressure."
+        >
+          <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className={HEADER_BUTTON}>
+            See more on LinkedIn
+            <ArrowUpRight className="h-4 w-4" />
+          </a>
+        </SectionHeading>
+
+        {/* Tiles: tall + short on the left, short + tall on the right */}
+        <div className={`${HEADER_GAP} grid gap-6 md:grid-cols-2`}>
+          <div className="grid gap-6">
+            <AwardTile award={kelani} onOpenImage={setSelectedImage} />
+            <AwardTile award={aithon} onOpenImage={setSelectedImage} />
           </div>
-          <TextShimmer
-            as="p"
-            className="mx-auto block whitespace-pre-line text-center"
-            duration={5}
-            spread={2}
-          >
-            {
-              "A collection of competitions, hackathons, and achievements\nthat highlight teamwork, problem-solving, and continuous growth."
-            }
-          </TextShimmer>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4 lg:grid-rows-2">
-          <div className="gradient-card p-[2px] sm:col-span-2 lg:row-span-2 group">
-            <Card
-              className="grid grid-rows-[auto_1fr] gap-3 sm:p-6 h-full"
-              style={{
-                background:
-                  "radial-gradient(120% 120% at 30% 10%, #1a1a1a 0%, #0f0f10 60%, #0b0b0c 100%)",
-              }}
-            >
-              <CardHeader>
-                <h3 className="text-xl font-medium text-white/85">
-                  🏆 Champions - Kelani Xtreme
-                </h3>
-              </CardHeader>
-              <CardContent>
-                <blockquote className="grid h-full grid-rows-[auto_1fr_auto] gap-6">
-                  <img
-                    className="w-full rounded-xl object-cover max-h-64 transition-transform duration-300 group-hover:scale-105 cursor-pointer"
-                    src="/IMG-20251022-WA0000.jpg"
-                    alt="Kelani Xtreme Hackathon Winners"
-                    onClick={() => openImageModal("/IMG-20251022-WA0000.jpg")}
-                  />
-                  <p className="text-md font-medium text-white/75">
-                    Led the team to secure 1st Place at Kelani Xtreme - a 5-hour
-                    Hackathon organized by IEEE Student Branch of University of
-                    Kelaniya. An intense and rewarding experience of
-                    brainstorming, coding, and rapid problem-solving under
-                    pressure.
-                  </p>
-
-                  <div className="grid grid-cols-[auto_1fr] items-center gap-3">
-                    <Avatar className="size-12">
-                      <AvatarImage
-                        src="/image.png"
-                        alt="IEEE Student Branch"
-                        height="400"
-                        width="400"
-                        loading="lazy"
-                      />
-                      <AvatarFallback>IE</AvatarFallback>
-                    </Avatar>
-
-                    <div>
-                      <cite className="text-sm font-medium text-gray-400">
-                        IEEE Student Branch of University of Kelaniya
-                      </cite>
-                      <a
-                        href="https://www.linkedin.com/posts/harin-dulneth-1b8455352_kelanixtreme-programmingcompetition-ieee-activity-7385370553915969536-VNoj?utm_source=share&utm_medium=member_desktop&rcm=ACoAAFf8x9wBHMeYKNE2KP6ojgr1V-VwQenN5vo"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[#6400DE] block text-sm hover:animate-glitch-color"
-                      >
-                        View Certificate ↗
-                      </a>
-                    </div>
-                  </div>
-                </blockquote>
-              </CardContent>
-            </Card>
-          </div>
-          <div className="gradient-card p-[2px] md:col-span-2 group">
-            <Card
-              className="h-full"
-              style={{
-                background:
-                  "radial-gradient(120% 120% at 70% 10%, #1a1a1a 0%, #0f0f10 60%, #0b0b0c 100%)",
-              }}
-            >
-              <CardContent className="h-full pt-6">
-              <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] h-full gap-4 sm:gap-6">
-                  <blockquote className="grid h-full grid-rows-[auto_1fr_auto] gap-4">
-                    <h3 className="text-xl font-medium text-white/85">
-                      📄 Nexus - FCTSRS 2025
-                    </h3>
-                    <p className="text-sm font-medium text-white/75">
-                      Presented "Nexus" - a centralized project management
-                      platform at FCTSRS 2025, University of Kelaniya. Led
-                      backend development while collaborating with my talented
-                      team on innovative solutions.
-                    </p>
-
-                    <div className="grid grid-cols-[auto_1fr] items-center gap-3">
-                      <Avatar className="size-12">
-                        <AvatarImage
-                          src="/307383143_629957038918421_2997862064393786701_n.jpg"
-                          alt="Faculty of Computing and Technology"
-                          height="400"
-                          width="400"
-                          loading="lazy"
-                        />
-                        <AvatarFallback>FC</AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <cite className="text-sm font-medium text-gray-400">
-                          Faculty of Computing and Technology
-                        </cite>
-                        <a
-                          href="https://www.linkedin.com/posts/harin-dulneth-1b8455352_fctsrs2025-universityofkelaniya-research-activity-7387117470098141184-69Rl?utm_source=share&utm_medium=member_desktop&rcm=ACoAAFf8x9wBHMeYKNE2KP6ojgr1V-VwQenN5vo"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[#6400DE]/85 block text-sm hover:animate-glitch-color"
-                        >
-                          View Certificate ↗
-                        </a>
-                      </div>
-                    </div>
-                  </blockquote>
-                  <img
-                    className="w-full h-48 sm:w-44 sm:h-full rounded-xl object-cover object-[60%] transition-transform duration-300 group-hover:scale-105 cursor-pointer order-first sm:order-last"
-                    src="/1761225956269.jpg"
-                    alt="FCTSRS 2025 Presentation"
-                    onClick={() => openImageModal("/1761225956269.jpg")}
-                  />
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-          <div className="gradient-card p-[2px]">
-            <Card
-              className="h-full"
-              style={{
-                background:
-                  "radial-gradient(120% 120% at 50% 50%, #1a1a1a 0%, #0f0f10 60%, #0b0b0c 100%)",
-              }}
-            >
-              <CardContent className="h-full pt-6">
-                <blockquote className="grid h-full grid-rows-[auto_1fr_auto] gap-4">
-                  <h3 className="text-lg font-medium text-white/85">
-                    AITHON 2026 - MVP Phase (Top 30)
-                  </h3>
-                  <p className="text-sm text-white/75 mb-1">
-                    Selected for the MVP Development Phase (Top 30 out of 75+ teams 
-                    and 300+ participants). Led my team in architecting and building 
-                    CuraNex, an AI-driven demand forecasting platform.
-
-                  </p>
-
-                  <div className="grid grid-cols-[auto_1fr] gap-3">
-                    <Avatar className="size-12">
-                      <AvatarImage
-                        src="/Hemas.png"
-                        alt="Hemas Holdings PLC"
-                        height="400"
-                        width="400"
-                        loading="lazy"
-                      />
-                      <AvatarFallback>IE</AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <cite className="text-sm font-medium text-gray-400">
-                        Hemas Holdings PLC
-                      </cite>
-                      <a
-                        href="https://www.linkedin.com/posts/harin-dulneth-1b8455352_designathon-ix25-firstdesignathon-activity-7412934376746979328-Ki-X?utm_source=share&utm_medium=member_desktop&rcm=ACoAAFf8x9wBHMeYKNE2KP6ojgr1V-VwQenN5vo"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[#6400DE]/85 block text-sm hover:animate-glitch-color"
-                      >
-                        View Certificate ↗
-                      </a>
-                    </div>
-                  </div>
-                </blockquote>
-              </CardContent>
-            </Card>
-          </div>
-          <div className="gradient-card p-[2px]">
-            <Card
-              className="h-full"
-              style={{
-                background:
-                  "radial-gradient(120% 120% at 50% 50%, #1a1a1a 0%, #0f0f10 60%, #0b0b0c 100%)",
-              }}
-            >
-              <CardContent className="h-full pt-6">
-                <blockquote className="grid h-full grid-rows-[auto_1fr_auto] gap-4">
-                  <h3 className="text-lg font-medium text-white/85">
-                    Stage 01 - Xcelerate SpiritX 2025
-                  </h3>
-                  <p className="text-sm text-white/75 mb-1">
-                    Led Team Telusko in Stage 01 Xcelerate of SpiritX 2025 - an
-                    inter-university development competition filled with
-                    intensity, creativity, and true teamwork.
-                  </p>
-
-                  <div className="grid items-center gap-3 [grid-template-columns:auto_1fr]">
-                    <Avatar className="size-12">
-                      <AvatarImage
-                        src="/moraspirit.png"
-                        alt="MoraSpirit 360"
-                        height="400"
-                        width="400"
-                        loading="lazy"
-                      />
-                      <AvatarFallback>MS</AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <cite className="text-sm font-medium text-gray-400">
-                        MoraSpirit 360
-                      </cite>
-                      <a
-                        href="https://www.linkedin.com/posts/harin-dulneth-1b8455352_spiritx2025-xcelerate-teamtelusko-activity-7381208988702650368-XYD_?utm_source=share&utm_medium=member_desktop&rcm=ACoAAFf8x9wBHMeYKNE2KP6ojgr1V-VwQenN5vo"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[#6400DE]/85 block text-sm hover:animate-glitch-color"
-                      >
-                        View Certificate ↗
-                      </a>
-                    </div>
-                  </div>
-                </blockquote>
-              </CardContent>
-            </Card>
+          <div className="grid gap-6">
+            <AwardTile award={spiritx} onOpenImage={setSelectedImage} />
+            <AwardTile award={fctsrs} onOpenImage={setSelectedImage} />
           </div>
         </div>
       </div>
 
-      {/* Image Modal */}
+      {/* Image viewer */}
       {selectedImage && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
-          onClick={closeImageModal}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          onClick={() => setSelectedImage(null)}
+          role="dialog"
+          aria-modal="true"
         >
-          <div className="relative max-w-4xl max-h-[90vh] p-4">
-            <img
-              src={selectedImage}
-              alt="Full size image"
-              className="max-w-full max-h-[90vh] object-contain rounded-lg"
-              onClick={(e) => e.stopPropagation()}
-            />
-          </div>
+          <button
+            type="button"
+            className="absolute top-4 right-4 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20"
+            aria-label="Close"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <img
+            src={selectedImage}
+            alt="Full size image"
+            className="max-h-[90vh] max-w-full rounded-lg object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
         </div>
       )}
     </section>

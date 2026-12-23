@@ -1,28 +1,16 @@
-import MagicBento from "./glassss-button";
-import GradientTextGenerateEffect from "./gradient-textgenerate";
-import TypewriterText from "./typewriter-text";
 
 export default function HeroSection() {
   return (
     <div className="flex justify-center items-center relative lg:mt-55 mt-50 my-20 z-10 overflow-hidden min-h-[60vh]">
       <div className="max-w-[89vw] lg:max-w-full xl:max-w-[90vw] flex flex-col items-center justify-center text-center">
-        <div className="relative text-center md:tracking-wider mb-5 w-full flex items-center justify-center">
-          <div className="max-w-5xl min-w-0">
-            <GradientTextGenerateEffect
-              words="Transforming Concepts into seamless Experiences"
-              colors={["#280045, #DBB2F8, #280045, #DBB2F8"]}
-              className="w-full h-full flex items-center justify-center uppercase lg:text-7xl font-zendots md:text-5xl text-3xl"
-              animationSpeed={15}
-              showBorder={false}
-              duration={2}
-            />
-          </div>
-        </div>
+        {/* Static heading (no text animation) */}
+        <h1 className="max-w-5xl bg-gradient-to-r from-[#DBB2F8] via-[#F3E5FC] to-[#DBB2F8] bg-clip-text text-[32px] leading-10 font-medium tracking-[-0.5px] text-transparent uppercase md:text-5xl md:leading-[60px] lg:text-[64px] lg:leading-[76px]">
+          Transforming Concepts into seamless Experiences
+        </h1>
 
-        <TypewriterText
-          className="relative max-w-fit uppercase tracking-widest lg:text-2xl font-semibold text-[#F3E5FC]/75 text-center font-goldman md:text-md text-sm"
-          text="<Welcome to my Portfolio />"
-        />
+        <p className="mt-4 text-sm leading-6 font-medium tracking-[2px] text-[#F3E5FC]/75 uppercase md:text-lg md:leading-7">
+          &lt;Welcome to my Portfolio /&gt;
+        </p>
 
         {/* <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-6 gap-3 mt-20">
           <MagicBento

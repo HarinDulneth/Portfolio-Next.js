@@ -7,6 +7,11 @@ const withSerwist = withSerwistInit({
 });
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Turbopack's on-disk dev cache (on by default since Next 16.1) brought back an old stylesheet after
+    // a restart, so Tailwind classes added while `next dev` was stopped were missing. Builds are unaffected.
+    turbopackFileSystemCacheForDev: false,
+  },
   images: {
     remotePatterns: [
       {

@@ -1,241 +1,78 @@
-"use client";
+import TechCarousel, { type TechItem } from "../components/ui/tech-carousel";
+import { SECTION_X, SECTION_Y, SectionHeading } from "../components/ui/section-heading";
 
-import Image from "next/image";
-import { useAnimate, useInView } from "framer-motion";
-import { useRef, useCallback } from "react";
-import { MatrixText } from '../components/ui/matrix-text';
+// Category → card colour (Google 50 tones) and background-shape colour (the matching 100 tone)
+const CATEGORY = {
+  frontend: { label: "Frontend", surface: "#F3E8FD", shape: "#E9D2FD" },
+  backend: { label: "Backend", surface: "#FEEFE3", shape: "#FEDFC8" },
+  ai: { label: "AI & ML", surface: "#E4F7FB", shape: "#CBF0F8" },
+  data: { label: "Data & tools", surface: "#FDE7F3", shape: "#FDCFE8" },
+} as const;
 
-interface Skill {
-  name: string;
-  icon: string;
-}
+type Category = keyof typeof CATEGORY;
 
-interface SkillCategory {
-  title: string;
-  skills: Skill[];
-}
+const tech = (category: Category, name: string, logo: string, headline: string, url: string): TechItem => ({
+  name,
+  category: CATEGORY[category].label,
+  surface: CATEGORY[category].surface,
+  shape: CATEGORY[category].shape,
+  logo: `/tech/${logo}.svg`,
+  headline,
+  url,
+});
 
-const skillCategories: SkillCategory[] = [
-  {
-    title: "Frontend",
-    skills: [
-      { name: "JavaScript", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" },
-      { name: "TypeScript", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg" },
-      { name: "React", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" },
-      { name: "Next.js", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg" },
-      { name: "HTML", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg" },
-      { name: "CSS", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg" },
-      { name: "TailwindCSS", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg" },
-    ],
-  },
-  {
-    title: "Backend",
-    skills: [
-      { name: "Python", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" },
-      { name: "FastAPI", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg" },
-      { name: "Flask", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/flask/flask-original.svg" },
-      { name: "Node.js", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg" },
-      { name: ".NET", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dot-net/dot-net-original.svg" },
-      { name: "Spring Boot", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/spring/spring-original.svg" },
-      { name: "Express", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/express/express-original.svg" },
-      { name: "Java", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg" },
-      { name: "C#", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/csharp/csharp-original.svg" },
-    ],
-  },
-  {
-    title: "AI/ML",
-    skills: [
-      { name: "PyTorch", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pytorch/pytorch-original.svg" },
-      { name: "TensorFlow", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tensorflow/tensorflow-original.svg" },
-      { name: "Scikit-learn", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/scikitlearn/scikitlearn-original.svg" },
-      { name: "HuggingFace", icon: "https://huggingface.co/front/assets/huggingface_logo-noborder.svg" },
-      { name: "OpenAI API", icon: "https://cdn.jsdelivr.net/gh/simple-icons/simple-icons@latest/icons/openai.svg" },
-      { name: "Colab", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jupyter/jupyter-original.svg" },
-    ],
-  },
-  {
-    title: "Database",
-    skills: [
-      { name: "SQL", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azuresqldatabase/azuresqldatabase-original.svg" },
-      { name: "PostgreSQL", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg" },
-      { name: "MongoDB", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg" },
-      { name: "Redis", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg" },
-    ],
-  },
-  {
-    title: "Other",
-    skills: [
-      { name: "Git", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg" },
-      { name: "Supabase", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg" },
-      { name: "Docker", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" },
-    ],
-  },
+const T = {
+  javascript: tech("frontend", "JavaScript", "javascript", "Interactive web apps with JavaScript", "https://developer.mozilla.org/en-US/docs/Web/JavaScript"),
+  typescript: tech("frontend", "TypeScript", "typescript", "Type-safe code with TypeScript", "https://www.typescriptlang.org/"),
+  react: tech("frontend", "React", "react", "Component-driven UIs with React", "https://react.dev/"),
+  nextjs: tech("frontend", "Next.js", "nextjs", "Full-stack web apps with Next.js", "https://nextjs.org/"),
+  html: tech("frontend", "HTML", "html", "Accessible, semantic pages with HTML", "https://developer.mozilla.org/en-US/docs/Web/HTML"),
+  css: tech("frontend", "CSS", "css", "Responsive layouts with CSS", "https://developer.mozilla.org/en-US/docs/Web/CSS"),
+  tailwind: tech("frontend", "Tailwind CSS", "tailwindcss", "Consistent styling with Tailwind CSS", "https://tailwindcss.com/"),
+
+  python: tech("backend", "Python", "python", "Scripts, APIs and ML with Python", "https://www.python.org/"),
+  fastapi: tech("backend", "FastAPI", "fastapi", "Fast, typed REST APIs with FastAPI", "https://fastapi.tiangolo.com/"),
+  flask: tech("backend", "Flask", "flask", "Lightweight web services with Flask", "https://flask.palletsprojects.com/"),
+  nodejs: tech("backend", "Node.js", "nodejs", "Server-side JavaScript with Node.js", "https://nodejs.org/"),
+  dotnet: tech("backend", ".NET", "dotnet", "Robust backend services with .NET", "https://dotnet.microsoft.com/"),
+  spring: tech("backend", "Spring Boot", "springboot", "Production-ready APIs with Spring Boot", "https://spring.io/projects/spring-boot"),
+  express: tech("backend", "Express", "express", "Minimal REST APIs with Express", "https://expressjs.com/"),
+  java: tech("backend", "Java", "java", "Object-oriented apps with Java", "https://dev.java/"),
+  csharp: tech("backend", "C#", "csharp", "Modern, typed backends with C#", "https://learn.microsoft.com/dotnet/csharp/"),
+
+  pytorch: tech("ai", "PyTorch", "pytorch", "Train deep learning models with PyTorch", "https://pytorch.org/"),
+  tensorflow: tech("ai", "TensorFlow", "tensorflow", "Build neural networks with TensorFlow", "https://www.tensorflow.org/"),
+  sklearn: tech("ai", "scikit-learn", "scikitlearn", "Classic machine learning with scikit-learn", "https://scikit-learn.org/"),
+  huggingface: tech("ai", "Hugging Face", "huggingface", "Pretrained models from Hugging Face", "https://huggingface.co/"),
+  openai: tech("ai", "OpenAI API", "openai", "LLM-powered features with the OpenAI API", "https://platform.openai.com/"),
+  colab: tech("ai", "Colab", "colab", "Experiment in notebooks on Colab", "https://colab.research.google.com/"),
+
+  sql: tech("data", "SQL", "sql", "Query relational data with SQL", "https://en.wikipedia.org/wiki/SQL"),
+  postgres: tech("data", "PostgreSQL", "postgresql", "Reliable relational data with PostgreSQL", "https://www.postgresql.org/"),
+  mongodb: tech("data", "MongoDB", "mongodb", "Flexible document storage with MongoDB", "https://www.mongodb.com/"),
+  redis: tech("data", "Redis", "redis", "Fast caching and queues with Redis", "https://redis.io/"),
+  supabase: tech("data", "Supabase", "supabase", "Auth and Postgres in one with Supabase", "https://supabase.com/"),
+  git: tech("data", "Git", "git", "Version control and teamwork with Git", "https://git-scm.com/"),
+  docker: tech("data", "Docker", "docker", "Consistent environments with Docker", "https://www.docker.com/"),
+};
+
+// Two rows, ordered so neighbouring cards (including where each row loops) never share a colour
+const rows: TechItem[][] = [
+  [T.javascript, T.python, T.pytorch, T.sql, T.typescript, T.fastapi, T.tensorflow, T.postgres, T.react, T.flask, T.sklearn, T.mongodb, T.nextjs, T.nodejs, T.huggingface],
+  [T.html, T.dotnet, T.redis, T.openai, T.spring, T.css, T.supabase, T.colab, T.express, T.tailwind, T.git, T.java, T.docker, T.csharp],
 ];
 
-// Clip-path animation constants
-const NO_CLIP = "polygon(0 0, 100% 0, 100% 100%, 0% 100%)";
-const BOTTOM_RIGHT_CLIP = "polygon(0 0, 100% 0, 0 0, 0% 100%)";
-const TOP_RIGHT_CLIP = "polygon(0 0, 0 100%, 100% 100%, 0% 100%)";
-const BOTTOM_LEFT_CLIP = "polygon(100% 100%, 100% 0, 100% 100%, 0 100%)";
-const TOP_LEFT_CLIP = "polygon(0 0, 100% 0, 100% 100%, 100% 0)";
-
-const ENTRANCE_KEYFRAMES: Record<string, string[]> = {
-  left: [BOTTOM_RIGHT_CLIP, NO_CLIP],
-  bottom: [BOTTOM_RIGHT_CLIP, NO_CLIP],
-  top: [BOTTOM_RIGHT_CLIP, NO_CLIP],
-  right: [TOP_LEFT_CLIP, NO_CLIP],
-};
-
-const EXIT_KEYFRAMES: Record<string, string[]> = {
-  left: [NO_CLIP, TOP_RIGHT_CLIP],
-  bottom: [NO_CLIP, TOP_RIGHT_CLIP],
-  top: [NO_CLIP, TOP_RIGHT_CLIP],
-  right: [NO_CLIP, BOTTOM_LEFT_CLIP],
-};
-
-function SkillBadge({ skill, large = false }: { skill: Skill; large?: boolean }) {
-  return (
-    <Image
-      src={skill.icon}
-      alt={skill.name}
-      width={large ? 56 : 40}
-      height={large ? 56 : 40}
-      className={`object-contain ${large ? "h-8 w-8 sm:h-10 sm:w-10 md:h-12 md:w-12 lg:h-14 lg:w-14" : "h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10"}`}
-      unoptimized
-    />
-  );
-}
-
-function SkillCell({
-  skill,
-  large,
-  borderClasses,
-}: {
-  skill: Skill;
-  large: boolean;
-  borderClasses: string;
-}) {
-  const [scope, animate] = useAnimate();
-
-  const getNearestSide = useCallback((e: React.MouseEvent) => {
-    const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const proximities = [
-      { proximity: Math.abs(box.left - e.clientX), side: "left" },
-      { proximity: Math.abs(box.right - e.clientX), side: "right" },
-      { proximity: Math.abs(box.top - e.clientY), side: "top" },
-      { proximity: Math.abs(box.bottom - e.clientY), side: "bottom" },
-    ];
-    proximities.sort((a, b) => a.proximity - b.proximity);
-    return proximities[0].side;
-  }, []);
-
-  const handleMouseEnter = (e: React.MouseEvent) => {
-    const side = getNearestSide(e);
-    animate(scope.current, {
-      clipPath: ENTRANCE_KEYFRAMES[side],
-    });
-  };
-
-  const handleMouseLeave = (e: React.MouseEvent) => {
-    const side = getNearestSide(e);
-    animate(scope.current, {
-      clipPath: EXIT_KEYFRAMES[side],
-    });
-  };
-
-  return (
-    <div
-      className={`relative flex-1 bg-[#f4f5fb] ${borderClasses}`}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-    >
-      <div
-        className={
-          "flex w-full items-center justify-center " +
-          (large ? "h-16 sm:h-20 md:h-24 lg:h-28" : "h-12 sm:h-16 md:h-20 lg:h-24")
-        }
-      >
-        <SkillBadge skill={skill} large={large} />
-      </div>
-
-      {/* Clip-path overlay */}
-      <div
-        ref={scope}
-        style={{ clipPath: BOTTOM_RIGHT_CLIP }}
-        className="absolute inset-0 flex items-center justify-center bg-black"
-      >
-        <span className="text-sm font-semibold text-white text-center md:text-base">
-          {skill.name}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function BrickWall({
-  skills,
-  pattern,
-  largeIcons = false,
-}: {
-  skills: Skill[];
-  pattern: number[];
-  largeIcons?: boolean;
-}) {
-  let idx = 0;
-  return (
-    <div className="flex flex-col overflow-hidden rounded-xl bg-[#f4f5fb]">
-      {pattern.map((count, rowIdx) => (
-        <div key={rowIdx} className="flex">
-          {Array.from({ length: count }).map((_, i) => {
-            const skill = skills[idx];
-            idx++;
-            if (!skill) return null;
-            const borderClasses =
-              (i > 0 ? " border-l border-black/10" : "") +
-              (rowIdx > 0 ? " border-t border-black/10" : "");
-            return (
-              <SkillCell
-                key={i}
-                skill={skill}
-                large={largeIcons}
-                borderClasses={borderClasses}
-              />
-            );
-          })}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export default function Skills() {
-  const allSkills = skillCategories
-    .flatMap((c) => c.skills)
-    .filter(
-      (skill) =>
-        skill.name !== "AWS"
-    );
-
-  const headingRef = useRef(null)
-  const isInView = useInView(headingRef, { amount: 0.5 })
-
   return (
-    <section className="w-full bg-skills-bg py-24 px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
-        <div ref={headingRef}>
-          <MatrixText text="Tech Stack" className="font-orbitron mb-8 text-center font-skill-title text-4xl font-semibold text-skills-title md:text-5xl" trigger={isInView} />
-        </div>
-
-        <div className="w-full">
-          <div className="flex flex-col rounded-3xl bg-skills-card py-10 md:py-12 lg:py-14 px-3 sm:px-4 md:px-6 lg:px-8 shadow-skill-card min-h-[480px]">
-            <BrickWall
-              skills={allSkills}
-              pattern={[5, 7, 6, 5, 6]}
-              largeIcons
-            />
-          </div>
-        </div>
+    <section data-theme="light" className={`w-full overflow-hidden bg-[#F8F9FA] ${SECTION_Y}`}>
+      <div className={SECTION_X}>
+        <SectionHeading
+          title="Tools and technologies I build with"
+          subtitle="Languages, frameworks, AI libraries and databases I use across web and machine learning projects."
+        />
       </div>
+
+      <TechCarousel rows={rows} />
     </section>
   );
 }

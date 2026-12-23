@@ -35,17 +35,17 @@ export function SkillHoverCard({
       /> */}
 
       {/* Icon container */}
-      <div className="relative z-10 w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center text-white/70 group-hover:bg-[#9100FF]/20 group-hover:text-[#9100FF] transition-all duration-300">
+      <div className="relative z-10 w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center text-white/70 group-hover:bg-[#FF8FA6]/15 group-hover:text-[#FF8FA6] transition-all duration-300">
         {icon}
       </div>
 
       {/* Title */}
-      <h3 className="relative z-10 text-white font-bold text-lg leading-tight group-hover:text-[#9100FF]">
+      <h3 className="relative z-10 text-white font-normal text-xl leading-7 group-hover:text-[#FF8FA6]">
         {title}
       </h3>
 
       {/* Description */}
-      <p className="relative z-10 text-white/50 text-sm leading-relaxed group-hover:text-white/85 transition-colors duration-300">
+      <p className="relative z-10 text-white/60 text-sm leading-5 group-hover:text-white/85 transition-colors duration-300">
         {description}
       </p>
     </div>

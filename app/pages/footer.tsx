@@ -1,115 +1,335 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import { ArrowUp, ArrowUpRight, Check, Copy } from "lucide-react";
+import { SECTION_X } from "../components/ui/section-heading";
+
+// Scalloped "cookie" outline used as a decorative shape in the feedback card
+const COOKIE_PATH = "M370.6 190.0L369.0 199.4L364.4 208.3L357.9 216.6L350.5 224.1L343.7 231.2L338.4 238.2L335.2 245.7L334.2 254.2L334.6 263.7L335.5 274.0L335.7 284.6L334.2 294.7L330.2 303.6L323.8 310.4L315.1 315.1L305.0 317.7L294.5 319.0L284.4 319.9L275.4 321.5L267.7 324.6L261.2 329.7L255.3 336.7L249.5 345.0L243.1 353.5L235.8 360.9L227.4 366.1L218.2 368.2L208.6 367.2L199.1 363.5L190.0 358.0L181.5 352.1L173.5 346.9L165.7 343.6L157.6 342.6L148.8 343.7L139.3 346.1L129.1 348.7L118.7 350.2L108.6 349.7L99.7 346.4L92.4 340.3L86.9 331.9L83.0 322.1L80.2 312.0L77.5 302.5L74.1 294.4L69.1 287.9L62.3 282.8L53.9 278.4L44.5 274.0L35.2 268.9L27.2 262.5L21.5 254.7L18.8 245.6L19.1 235.8L21.9 225.7L26.0 216.0L30.3 206.8L33.4 198.2L34.6 190.0L33.4 181.8L30.3 173.2L26.0 164.0L21.9 154.3L19.1 144.2L18.8 134.4L21.5 125.3L27.2 117.5L35.2 111.1L44.5 106.0L53.9 101.6L62.3 97.2L69.1 92.1L74.1 85.6L77.5 77.5L80.2 68.0L83.0 57.9L86.9 48.1L92.4 39.7L99.7 33.6L108.6 30.3L118.7 29.8L129.1 31.3L139.3 33.9L148.8 36.3L157.6 37.4L165.7 36.4L173.5 33.1L181.5 27.9L190.0 22.0L199.1 16.5L208.6 12.8L218.2 11.8L227.4 13.9L235.8 19.1L243.1 26.5L249.5 35.0L255.3 43.3L261.2 50.3L267.7 55.4L275.4 58.5L284.4 60.1L294.5 61.0L305.0 62.3L315.1 64.9L323.8 69.6L330.2 76.4L334.2 85.3L335.7 95.4L335.5 106.0L334.6 116.3L334.2 125.8L335.2 134.3L338.4 141.8L343.7 148.8L350.5 155.9L357.9 163.4L364.4 171.7L369.0 180.6Z";
+
+const EMAIL = "harindulneth@gmail.com";
+
+const PAGES = [
+  { id: "aboutme", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "projects", label: "Projects" },
+  { id: "awards", label: "Awards" },
+  { id: "experience", label: "Experience" },
+];
+
+const SOCIALS = [
+  { label: "GitHub", href: "https://github.com/HarinDulneth" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/harin-dulneth-1b8455352/" },
+  { label: "Instagram", href: "https://www.instagram.com/___.harin.___/" },
+  { label: "Facebook", href: "https://www.facebook.com/harin.dulneth.7" },
+];
+
+const FOOTER_LINK = "transition-colors hover:text-black";
+
+function scrollToId(id: string) {
+  if (id === "home") window.scrollTo({ top: 0, behavior: "smooth" });
+  else document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+}
+
+function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <h3 className="text-sm leading-5 font-medium text-[#202124]">{title}</h3>
+      <ul className="mt-4 space-y-3 text-sm leading-5 text-[#5F6368]">{children}</ul>
+    </div>
+  );
+}
+
+/** Silver chip and contactless waves, as on the hero card; the waves light up in turn on hover */
+function ChipAndWaves() {
+  return (
+    <svg viewBox="0 0 74 44" width="56" height="34" aria-hidden className="shrink-0">
+      <defs>
+        <linearGradient id="footer-chip-silver" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#F5F5F5" />
+          <stop offset=".55" stopColor="#BDBDBD" />
+          <stop offset="1" stopColor="#E8E8E8" />
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0.5" width="39" height="43" rx="6" fill="url(#footer-chip-silver)" />
+      <path d="M0 15.5h12v13H0M39 15.5H27v13h12M12 0.5v15M27 43.5v-15M12 28.5h15" stroke="#8F8F8F" fill="none" />
+      <g stroke="#fff" strokeWidth="2" strokeLinecap="round" fill="none">
+        {["M51 12.5a12 12 0 0 1 0 19", "M57 7.5a20 20 0 0 1 0 29", "M63 2.5a27 27 0 0 1 0 39"].map((d, i) => (
+          <path
+            key={d}
+            d={d}
+            className="opacity-50 transition-opacity duration-300 group-hover:opacity-100"
+            style={{ transitionDelay: `${i * 120}ms` }}
+          />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+/** 11 × 3 plus signs on the hero card's spacing; scaled to fit, so no column is ever cut off */
+const CARD_PLUS_GRID = Array.from({ length: 33 }, (_, i) => {
+  const x = Math.round((13.35 + (i % 11) * 26.7) * 100) / 100;
+  const y = 14.5 + Math.floor(i / 11) * 29;
+  return `M${x - 4.5} ${y}h9M${x} ${y - 4.5}v9`;
+}).join("");
+
+/** A landscape take on the hero's black developer card */
+function BusinessCard() {
+  return (
+    <div className="group relative aspect-[1.6/1] w-full max-w-[380px] overflow-hidden rounded-[18px] bg-black text-white shadow-[0_28px_56px_-24px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] hover:-translate-y-1.5 hover:-rotate-1">
+      {/* Plus grid */}
+      <svg
+        aria-hidden
+        viewBox="0 0 293.7 87"
+        preserveAspectRatio="xMidYMid meet"
+        className="absolute top-[78px] left-6 h-[calc(100%-150px)] w-[calc(100%-48px)]"
+      >
+        <path d={CARD_PLUS_GRID} stroke="#3C4350" strokeWidth="1.2" fill="none" />
+      </svg>
+      <div className="relative flex h-full flex-col justify-between p-6">
+        <div className="flex items-start justify-between">
+          <span className="text-[28px] leading-none font-bold tracking-[-1.2px]">Harin.</span>
+          <ChipAndWaves />
+        </div>
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="text-base leading-6">Harin Dulneth</p>
+            <p className="text-[13px] leading-5 text-white/60">Associate Software Engineer</p>
+          </div>
+          <span aria-hidden className="text-2xl leading-none font-bold">
+            &lt;/&gt;
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Small line-art coffee cup with the same rising steam as the hero */
+function SteamingCup() {
+  return (
+    <svg
+      viewBox="0 0 40 60"
+      width="22"
+      height="33"
+      fill="none"
+      stroke="#8B9094"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className="footer-cup shrink-0"
+    >
+      <path className="foot-steam" pathLength={1} style={{ "--d": "0s" } as React.CSSProperties} d="M15 20c-4-4-1-7 0-9s3-5 0-9" />
+      <path className="foot-steam" pathLength={1} style={{ "--d": "1.8s" } as React.CSSProperties} d="M25 20c-4-4-1-7 0-9s3-5 0-9" />
+      <rect x="3" y="24" width="34" height="7" rx="2.5" />
+      <path d="M6 31l3.5 27h21L34 31M7.5 42h25" />
+    </svg>
+  );
+}
 
 export default function FooterPage() {
+  const [message, setMessage] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${EMAIL}`;
+    }
+  };
+
+  const sendFeedback = (e: React.FormEvent) => {
+    e.preventDefault();
+    const subject = encodeURIComponent("Portfolio feedback");
+    const body = encodeURIComponent(message.trim());
+    window.location.href = `mailto:${EMAIL}?subject=${subject}${body ? `&body=${body}` : ""}`;
+  };
+
   return (
-    <div data-theme="light" className="w-full bg-white pt-20">
-      {/* Feedback Box */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20 relative z-10">
-        <div className="rounded-[15px] py-20 px-8 md:py-32 md:px-16 flex flex-col md:flex-row items-center justify-between gap-8 bg-gradient-to-r from-[#F8C7FF] to-[#D2CCFF]">
-          <div>
-            <h2 className="text-2xl md:text-3xl font-bold text-black/75 mb-5">
-              Anything you'd like to share with me?
-            </h2>
-            <p className="text-black/75 text-sm md:text-base font-medium">
-              Let me know so I can improve myself and continue developing both personally and professionally.
-            </p>
+    <div data-theme="light" className="w-full bg-[#F8F9FA]">
+      {/* Feedback card: the reference newsletter layout, with its own set of decorative shapes */}
+      <div className={`relative z-10 mb-16 md:mb-20 ${SECTION_X}`}>
+        <div className="relative mx-auto max-w-[1296px] overflow-hidden rounded-3xl bg-[#212226]">
+          {/* Decorative shapes (desktop) */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 hidden md:block">
+            {/* Large scalloped shape rising from the bottom-right */}
+            <svg viewBox="0 0 380 380" className="absolute -right-16 -bottom-[250px] h-[420px] w-[420px] rotate-12">
+              <defs>
+                <linearGradient id="fb-cookie" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#fff" stopOpacity="0.08" />
+                  <stop offset="1" stopColor="#fff" stopOpacity="0.02" />
+                </linearGradient>
+              </defs>
+              <path d={COOKIE_PATH} fill="url(#fb-cookie)" />
+            </svg>
+            {/* Small circle near the top */}
+            <div className="absolute -top-14 right-[330px] h-36 w-36 rounded-full bg-gradient-to-b from-white/[0.07] to-white/[0.02]" />
+            {/* Tilted pill in the top-right corner */}
+            <div className="absolute top-7 right-[70px] h-[52px] w-[150px] -rotate-[35deg] rounded-full bg-gradient-to-r from-white/[0.12] to-white/[0.03]" />
           </div>
-          <a href="mailto:harindulneth@gmail.com" className="bg-[#352D46] hover:bg-[#2A2337] transition-colors text-white px-8 py-4 rounded-full font-medium whitespace-nowrap flex items-center justify-center gap-3">
-            <span>Send Feedback</span>
-          </a>
+
+          <div className="relative px-6 py-8 sm:px-10 md:px-[72px] md:py-8">
+            <div className="max-w-[760px]">
+              <h2 className="text-[28px] leading-9 font-normal tracking-[-0.5px] text-[#EFF2F7] md:text-4xl md:leading-[44px]">
+                Anything you'd like to share with me?
+              </h2>
+              <p className="mt-2 text-base leading-7 text-[#EFF2F7]">
+                Let me know so I can improve myself and keep growing, personally and professionally.
+              </p>
+
+              <form onSubmit={sendFeedback} className="mt-6 flex flex-col gap-2 sm:flex-row sm:gap-1">
+                <label htmlFor="feedback" className="sr-only">Your feedback</label>
+                <input
+                  id="feedback"
+                  type="text"
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Your feedback"
+                  className="h-12 w-full min-w-0 rounded-full border border-transparent bg-[#121317] px-4 text-sm text-[#EFF2F7] outline-none transition placeholder:text-[#EFF2F7]/70 focus:border-white sm:w-auto sm:flex-1 sm:rounded-l-full sm:rounded-r"
+                />
+                <button
+                  type="submit"
+                  className="h-12 shrink-0 rounded-full bg-white px-6 text-base font-medium text-[#121317] transition-colors hover:bg-[#E8EAED] sm:rounded-l sm:rounded-r-full"
+                >
+                  Send feedback
+                </button>
+              </form>
+
+              <p className="mt-6 text-sm leading-5 text-[#BDC1C6]">
+                This opens your email app with your message addressed to{" "}
+                <a href="mailto:harindulneth@gmail.com" className="text-white underline underline-offset-2">
+                  harindulneth@gmail.com
+                </a>
+                .
+              </p>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Footer */}
-      <footer className="w-full bg-[#0A0A0A] rounded-t-[30px] md:rounded-t-[50px] pt-16 pb-8 md:pt-24 md:pb-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden flex flex-col items-center">
-        <div className="max-w-7xl mx-auto w-full z-10 flex flex-col lg:flex-row justify-between gap-10 lg:gap-8 mb-24 md:mb-32">
-          
-          {/* Left Section */}
-          <div className="w-full lg:max-w-lg space-y-5">
-            <h2 className="text-4xl md:text-5xl font-bold text-white tracking-tight">Ready to Go?</h2>
-            <p className="text-xl md:text-2xl font-medium text-white/90 pb-4">
-              harindulneth@gmail.com
-            </p>
-            <p className="text-white/70 max-w-lg text-sm md:text-base leading-relaxed">
-              Interested in collaborating on innovative AI or software projects? 
-              I'm always open to discussing new ideas and building impactful, 
-              scalable solutions. Let's connect.
-            </p>
-            <div className="pt-3">
-              <a 
-                href="mailto:harindulneth@gmail.com"
-                className="inline-block bg-[#1A1A1A] hover:bg-gradient-to-r hover:from-[#92FCD2] hover:to-[#D1CDFF] hover:text-black transition-all duration-300 text-white px-8 py-3 rounded-full font-medium"
-              >
-                Let's Connect
-              </a>
+      {/* Footer: closing call to action with a business card, link columns, and a bottom bar */}
+      <footer className={`relative w-full bg-[#F4F9FF] pt-16 pb-24 md:pt-20 lg:pt-[120px] ${SECTION_X}`}>
+        <div className="mx-auto max-w-[1296px]">
+          {/* Call to action */}
+          <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-20">
+            <div>
+              <p className="text-sm leading-6 font-medium tracking-[0.5px] text-[#5F6368] uppercase">Get in touch</p>
+              <h2 className="mt-4 text-[34px] leading-10 font-normal tracking-[-0.8px] text-balance text-black sm:text-5xl sm:leading-[56px] sm:tracking-[-1px] lg:text-[56px] lg:leading-[64px] lg:tracking-[-1.2px]">
+                Have an idea in mind? <br className="hidden sm:inline" />
+                Let&apos;s build it <span className="hero-gradient-text">together</span>
+              </h2>
+              <p className="mt-5 max-w-[560px] text-lg leading-7 text-[#5F6368]">
+                Interested in collaborating on AI or software projects? I&apos;m always open to discussing new ideas and building
+                impactful, scalable solutions.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a
+                  href={`mailto:${EMAIL}`}
+                  className="inline-flex h-[52px] items-center rounded-full bg-black px-6 text-base text-white transition-colors hover:bg-[#3C4043]"
+                >
+                  Email me
+                </a>
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  className="inline-flex h-[52px] items-center gap-2.5 rounded-full border border-black/15 px-6 text-base text-black transition-colors hover:bg-black/[0.04]"
+                >
+                  {copied ? <Check className="h-[18px] w-[18px]" aria-hidden /> : <Copy className="h-[18px] w-[18px]" aria-hidden />}
+                  <span aria-live="polite">{copied ? "Email copied" : EMAIL}</span>
+                </button>
+              </div>
             </div>
+            <BusinessCard />
           </div>
 
-          {/* Links Sections */}
-          <div className="flex flex-wrap md:flex-nowrap gap-8 sm:gap-12 lg:gap-32">
-            <div className="space-y-5">
-              <h3 className="text-white font-semibold text-lg">Pages</h3>
-              <ul className="space-y-3">
-                {['Home', 'About Me', 'Skills', 'Projects', 'Awards', 'Experience'].map((page) => (
-                  <li key={page}>
-                    <a href={`#${page.toLowerCase().replace(/ & /g, '').replace(/ /g, '')}`} className="text-white/70 hover:text-white transition-colors text-sm font-medium">
-                      {page === 'Awards' ? 'Awards & Winnings' : page}
+          {/* Links */}
+          <div className="mt-16 flex flex-col gap-10 border-t border-black/10 pt-12 lg:mt-24 lg:flex-row lg:justify-between">
+            <div className="max-w-[320px]">
+              <p className="text-[34px] leading-none font-bold tracking-[-1.6px] text-black">Harin.</p>
+              <p className="mt-4 text-sm leading-6 text-[#5F6368]">
+                Software engineer building AI products and production-grade web apps.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 sm:gap-x-16 lg:gap-x-24">
+              <FooterColumn title="Explore">
+                {PAGES.map((p) => (
+                  <li key={p.id}>
+                    <a
+                      href={`#${p.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        scrollToId(p.id);
+                      }}
+                      className={FOOTER_LINK}
+                    >
+                      {p.label}
                     </a>
                   </li>
                 ))}
-              </ul>
-            </div>
-
-            <div className="space-y-5">
-              <h3 className="text-white font-semibold text-lg">Socials</h3>
-              <ul className="space-y-3">
-                <li><a href="https://www.facebook.com/harin.dulneth.7" target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-white transition-colors text-sm font-medium">Facebook</a></li>
-                <li><a href="https://www.instagram.com/___.harin.___/" target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-white transition-colors text-sm font-medium">Instagram</a></li>
-                <li><a href="https://x.com/" target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-white transition-colors text-sm font-medium">Twitter</a></li>
-                <li><a href="https://www.linkedin.com/in/harin-dulneth-1b8455352/" target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-white transition-colors text-sm font-medium">LinkedIn</a></li>
-              </ul>
+              </FooterColumn>
+              <FooterColumn title="Connect">
+                {SOCIALS.map((s) => (
+                  <li key={s.label}>
+                    <a href={s.href} target="_blank" rel="noopener noreferrer" className={`${FOOTER_LINK} inline-flex items-center gap-1`}>
+                      {s.label}
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                    </a>
+                  </li>
+                ))}
+              </FooterColumn>
+              <FooterColumn title="More">
+                <li>
+                  <a href="/Harin_Dulneth.pdf" download="Harin_Dulneth_CV.pdf" className={FOOTER_LINK}>
+                    Download CV
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#feedback"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      const input = document.getElementById("feedback");
+                      input?.scrollIntoView({ behavior: "smooth", block: "center" });
+                      input?.focus({ preventScroll: true });
+                    }}
+                    className={FOOTER_LINK}
+                  >
+                    Send feedback
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#home"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      scrollToId("home");
+                    }}
+                    className={`${FOOTER_LINK} inline-flex items-center gap-1`}
+                  >
+                    Back to top
+                    <ArrowUp className="h-3.5 w-3.5" aria-hidden />
+                  </a>
+                </li>
+              </FooterColumn>
             </div>
           </div>
-        </div>
 
-        {/* Bottom row: Copyright and Icons */}
-        <div className="max-w-7xl mx-auto w-full z-10 flex flex-col md:flex-row justify-between items-center pt-8 border-t border-white/10 pb-8 md:pb-12">
-          <p className="text-white/50 text-sm mb-6 md:mb-0">
-            © copyright Harin 2026. All Rights Reserved.
-          </p>
-          <div className="flex space-x-5">
-            <a href="https://github.com/HarinDulneth" target="_blank" rel="noopener noreferrer" className="text-white/50 hover:text-white transition-colors">
-              <span className="sr-only">GitHub</span>
-              <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.87 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.564 9.564 0 0112 6.844v.005c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.161 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
-            </a>
-            <a href="https://www.linkedin.com/in/harin-dulneth-1b8455352/" target="_blank" rel="noopener noreferrer" className="text-white/50 hover:text-white transition-colors">
-              <span className="sr-only">LinkedIn</span>
-              <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-            </a>
-            <a href="https://x.com/" target="_blank" rel="noopener noreferrer" className="text-white/50 hover:text-white transition-colors">
-              <span className="sr-only">X (Twitter)</span>
-              <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-            </a>
-            <a href="https://www.instagram.com/___.harin.___/" target="_blank" rel="noopener noreferrer" className="text-white/50 hover:text-white transition-colors">
-              <span className="sr-only">Instagram</span>
-              <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-            </a>
-            <a href="https://www.facebook.com/harin.dulneth.7" target="_blank" rel="noopener noreferrer" className="text-white/50 hover:text-white transition-colors">
-              <span className="sr-only">Facebook</span>
-              <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-            </a>
+          {/* Bottom bar */}
+          <div className="mt-16 flex flex-col gap-4 border-t border-black/10 pt-8 text-sm leading-5 text-[#5F6368] sm:flex-row sm:items-center sm:justify-between">
+            <p>
+              © <span suppressHydrationWarning>{new Date().getFullYear()}</span> Harin Dulneth. All rights reserved.
+            </p>
+            <p className="flex items-center gap-2">
+              <SteamingCup />
+              Built with Next.js and plenty of coffee
+            </p>
           </div>
         </div>
-
-        {/* Big Background Text directly below the row */}
-        <div className="w-full flex justify-center">
-          <h1 className="text-[13vw] leading-none font-bold bg-clip-text text-transparent bg-gradient-to-b from-[#0F0F0F]/50 to-[#222222] select-none text-center">
-            HarinDulneth
-          </h1>
-        </div>
-        
       </footer>
     </div>
   );

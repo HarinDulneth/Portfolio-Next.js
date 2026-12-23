@@ -1,51 +1,169 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { CARD_VIEWBOX, DevCardArt, DevCardDefs } from "./dev-card";
+
+/*
+ * Loading screen in the hero's style: the pale blue page with the black developer card in the
+ * middle, scanning while the site loads (the contactless waves light up, then a scan line sweeps
+ * down the card and lights its plus grid), over a thin bar in the headline's gradient.
+ *
+ * When the page is ready, the card finishes its scan, glides to its place in the hero and the
+ * screen fades away around it, so the card simply stays where it lands. If the hero card is not
+ * fully on screen (say the page was reloaded further down) or the visitor prefers reduced motion,
+ * the screen just fades. Styles are in globals.css ("Preloader").
+ */
+
+/** Length of the scan loop (globals.css, .pre-beam), in ms */
+const CYCLE = 1600;
+/** Within each cycle, nothing on the card is lit from REST_FROM until REST_TO into the next one */
+const REST_FROM = 1320;
+const REST_TO = 60;
+/** Aim for the middle of that quiet spell */
+const REST_AIM = 1450;
+/** Stop waiting for fonts and images after this long */
+const MAX_WAIT = 6000;
+
+/** Milliseconds until the card is at rest after at least one whole scan */
+function msToRest(card: HTMLElement | null, elapsed: number) {
+  const anim = card?.querySelector(".pre-beam")?.getAnimations?.()[0];
+  const time = Number(anim?.currentTime);
+  if (!anim || !Number.isFinite(time)) return Math.max(0, 2000 - elapsed);
+  const scanned = time - Number(anim.effect?.getTiming().delay ?? 0); // since the first scan began
+  const into = ((scanned % CYCLE) + CYCLE) % CYCLE;
+  if (scanned >= REST_FROM && (into >= REST_FROM || into < REST_TO)) return 0;
+  const cycle = Math.max(1, Math.ceil((scanned - REST_AIM) / CYCLE) + 1);
+  return (cycle - 1) * CYCLE + REST_AIM - scanned;
+}
+
+/** Where the hero card is on screen: same maths as the hero SVG (1440 × 780, xMidYMin slice) */
+function heroCardRect() {
+  const art = document.querySelector<HTMLElement>(".hero-art");
+  if (!art) return null;
+  const r = art.getBoundingClientRect();
+  if (!r.width || !r.height) return null;
+  const s = Math.max(r.width / 1440, r.height / 780);
+  return {
+    left: r.left + (r.width - 1440 * s) / 2 + 605 * s,
+    top: r.top + 33 * s,
+    width: 229 * s,
+    height: 366 * s,
+  };
+}
+
+type Phase = "loading" | "landing" | "leaving";
 
 const Preloader: React.FC<{ onComplete: () => void }> = ({ onComplete }) => {
-  const [fadeOut, setFadeOut] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const fillRef = useRef<HTMLSpanElement>(null);
+  const completed = useRef(false);
+  const [phase, setPhase] = useState<Phase>("loading");
+
+  const complete = () => {
+    if (completed.current) return;
+    completed.current = true;
+    onComplete();
+  };
 
   useEffect(() => {
-    const totalTime = 400 + 3000 + 600;
-    const timer = setTimeout(() => setFadeOut(true), totalTime);
-    return () => clearTimeout(timer);
-  }, []);
+    let cancelled = false;
+    let left = false;
+    const timers: number[] = [];
+    const later = (fn: () => void, ms: number) => {
+      timers.push(window.setTimeout(() => !cancelled && fn(), ms));
+    };
+    const start = performance.now();
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const handleTransitionEnd = useCallback(
-    (e: React.TransitionEvent) => {
-      if (fadeOut && e.propertyName === "opacity") {
-        onComplete();
+    const leave = () => {
+      if (left) return;
+      left = true;
+      setPhase("leaving");
+      later(complete, 800); // in case the fade's transitionend never comes (a background tab, say)
+    };
+
+    const land = () => {
+      // Run the bar to the end; it then fades (CSS)
+      const fill = fillRef.current;
+      fill?.animate([{ transform: getComputedStyle(fill).transform }, { transform: "scaleX(1)" }], {
+        duration: 250,
+        easing: "ease-out",
+        fill: "forwards",
+      });
+      setPhase("landing");
+
+      const card = cardRef.current;
+      const from = card?.getBoundingClientRect();
+      const to = heroCardRect();
+      const onScreen =
+        to !== null &&
+        to.top >= 0 &&
+        to.left >= 0 &&
+        to.top + to.height <= window.innerHeight &&
+        to.left + to.width <= window.innerWidth;
+      if (!card || !from || !to || !onScreen || reduceMotion) {
+        later(leave, 400);
+        return;
       }
-    },
-    [fadeOut, onComplete]
-  );
+
+      const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+      const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+      const scale = to.width / from.width;
+      const glide = card.animate(
+        [{ transform: "none" }, { transform: `translate(${dx}px, ${dy}px) scale(${scale})` }],
+        { duration: 750, delay: 200, easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "forwards" }
+      );
+      const landed = () => {
+        if (cancelled || left) return;
+        // The hero shows its own card at once (no rise) under this one, so the hand-over is invisible
+        document.documentElement.dataset.heroCard = "landed";
+        leave();
+      };
+      glide.finished.then(landed, landed);
+      later(landed, 1300); // in case the animation never reports back
+    };
+
+    const pageLoaded =
+      document.readyState === "complete"
+        ? Promise.resolve()
+        : new Promise<void>((resolve) => window.addEventListener("load", () => resolve(), { once: true }));
+    const fontsLoaded = document.fonts ? document.fonts.ready.then(() => undefined) : Promise.resolve();
+    const timeout = new Promise<void>((resolve) => later(resolve, MAX_WAIT));
+
+    Promise.race([Promise.all([pageLoaded, fontsLoaded]), timeout]).then(() => {
+      if (cancelled) return;
+      later(land, msToRest(cardRef.current, performance.now() - start));
+    });
+
+    return () => {
+      cancelled = true;
+      timers.forEach(clearTimeout);
+    };
+    // Runs once: the loader only ever plays on the first load
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div
-      className={`preloader-overlay ${fadeOut ? "preloader-fade-out" : ""}`}
-      onTransitionEnd={handleTransitionEnd}
+      className={phase === "loading" ? "preloader" : `preloader is-${phase}`}
+      onTransitionEnd={(e) => {
+        if (phase === "leaving" && e.target === e.currentTarget && e.propertyName === "opacity") complete();
+      }}
+      role="status"
     >
-      {/* Signature container — overflow hidden + sliding cover for GPU reveal */}
-      <div className="preloader-signature">
-        <div className="preloader-reveal-container">
-          <svg
-            width="345"
-            height="126"
-            viewBox="0 0 123 65"
-          >
-            <g transform="translate(0,65) scale(0.1,-0.1)" fill="#ffffff">
-              <path d="M736 617 c-14 -18 -60 -91 -104 -162 l-79 -130 -59 -2 c-56 -3 -61 -1 -101 35 l-43 37 46 70 c56 86 95 161 87 168 -3 3 -34 -42 -70 -101 -86 -142 -77 -133 -125 -116 -92 32 -234 7 -273 -49 -35 -49 -17 -58 133 -66 l114 -6 -36 -47 c-38 -49 -42 -58 -26 -58 5 0 26 25 47 55 l38 54 73 1 c70 0 73 -1 83 -27 19 -48 12 -123 -16 -187 -51 -116 -18 -89 43 34 91 186 94 190 142 190 l41 0 -18 -30 c-14 -24 -15 -32 -5 -42 10 -10 18 -10 41 3 26 15 29 15 38 0 9 -14 15 -14 44 -4 21 8 35 9 39 3 4 -6 21 8 39 30 31 38 34 40 51 25 9 -8 24 -13 32 -10 12 5 14 0 11 -19 -7 -34 19 -44 62 -23 32 15 34 15 28 -1 -4 -9 14 2 40 26 53 48 67 52 67 18 0 -40 21 -48 68 -25 23 12 42 25 42 30 0 13 -5 12 -44 -12 -40 -23 -56 -19 -56 17 0 30 -24 41 -47 23 -10 -8 -14 -9 -10 -2 4 6 3 14 -2 17 -5 4 -12 -2 -15 -12 -6 -19 -82 -72 -103 -72 -18 0 -16 10 7 45 25 37 26 53 3 33 -32 -28 -63 -32 -83 -10 -10 11 -16 23 -13 26 4 3 1 6 -5 6 -6 0 -20 -13 -31 -29 -22 -30 -79 -71 -100 -71 -17 0 -13 19 10 51 11 16 17 29 12 30 -4 0 -45 0 -91 -1 l-82 -1 71 118 c39 65 84 135 100 155 16 20 25 39 20 43 -5 3 -21 -9 -35 -28z m-445 -220 l29 -12 -21 -32 -21 -33 -123 0 c-126 0 -149 7 -124 36 46 56 176 77 260 41z m96 -52 l28 -24 -58 -1 -57 0 16 25 c20 31 36 31 71 0z m301 -62 c-21 -20 -41 -33 -45 -29 -9 9 51 66 69 66 7 0 -4 -17 -24 -37z m-148 22 c0 -3 -15 -31 -32 -62 l-33 -58 -7 43 c-4 23 -10 47 -14 53 -4 6 0 15 7 20 15 9 79 12 79 4z" />
-              <path d="M1000 385 c-7 -9 -10 -18 -7 -22 8 -7 37 15 37 28 0 14 -16 11 -30 -6z" />
-            </g>
+      <span className="sr-only">Loading Harin Dulneth&apos;s portfolio</span>
+      <div className="preloader-stack" aria-hidden>
+        <div ref={cardRef} className="preloader-card">
+          <svg viewBox={CARD_VIEWBOX} fill="none" stroke="none" focusable="false">
+            <defs>
+              <DevCardDefs prefix="pre" />
+            </defs>
+            <DevCardArt prefix="pre" />
           </svg>
-          {/* Black cover that slides right to reveal the signature — pure transform animation */}
-          <div className="preloader-cover" />
         </div>
-      </div>
-
-      {/* Progress bar */}
-      <div className="preloader-bar-track">
-        <div className="preloader-bar-fill" />
+        <div className="preloader-bar">
+          <span ref={fillRef} className="preloader-bar-fill" />
+        </div>
       </div>
     </div>
   );

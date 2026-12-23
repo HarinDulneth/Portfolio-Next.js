@@ -146,7 +146,7 @@ export default function ChatAssistant(): JSX.Element | null {
       {/* Floating toggle button */}
       <button
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-6 right-6 z-[9999] w-14 h-14 bg-[#5B00BD] rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 cursor-pointer"
+        className="fixed bottom-6 right-6 z-[9999] w-14 h-14 bg-black ring-1 ring-white/25 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 cursor-pointer"
         style={{
           // background: "linear-gradient(135deg, #7B00E0 0%, #3D0070 100%)",
           // border: "1px solid rgba(219, 178, 248, 0.3)",
@@ -156,17 +156,17 @@ export default function ChatAssistant(): JSX.Element | null {
       >
         {open ? (
           /* Close (X) icon */
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3E5FC" strokeWidth="2.5" strokeLinecap="round">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         ) : (
           /* Chat icon */
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F3E5FC" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            <circle cx="9" cy="10" r="1" fill="#F3E5FC" stroke="none" />
-            <circle cx="12" cy="10" r="1" fill="#F3E5FC" stroke="none" />
-            <circle cx="15" cy="10" r="1" fill="#F3E5FC" stroke="none" />
+            <circle cx="9" cy="10" r="1" fill="#FFFFFF" stroke="none" />
+            <circle cx="12" cy="10" r="1" fill="#FFFFFF" stroke="none" />
+            <circle cx="15" cy="10" r="1" fill="#FFFFFF" stroke="none" />
           </svg>
         )}
       </button>
@@ -195,7 +195,7 @@ export default function ChatAssistant(): JSX.Element | null {
           }}
         >
           <div
-            className="w-8 h-8 rounded-full flex items-center justify-center bg-[#5B00BD]"
+            className="w-8 h-8 rounded-full flex items-center justify-center bg-black text-white"
           >
             <Bot className="inline h-3.5 w-3.5" />
           </div>
@@ -249,9 +249,9 @@ export default function ChatAssistant(): JSX.Element | null {
                   m.role === "assistant" ? formatMessage(m.content) : m.content
                 ) : (
                   <span className="inline-flex gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-bounce" style={{ animationDelay: "0ms" }} />
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-bounce" style={{ animationDelay: "150ms" }} />
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-bounce" style={{ animationDelay: "300ms" }} />
+                    <span className="w-1.5 h-1.5 rounded-full bg-black/70 animate-bounce" style={{ animationDelay: "0ms" }} />
+                    <span className="w-1.5 h-1.5 rounded-full bg-black/70 animate-bounce" style={{ animationDelay: "150ms" }} />
+                    <span className="w-1.5 h-1.5 rounded-full bg-black/70 animate-bounce" style={{ animationDelay: "300ms" }} />
                   </span>
                 )}
               </div>
@@ -291,7 +291,7 @@ export default function ChatAssistant(): JSX.Element | null {
               className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 ease-in-out cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed hover:scale-110"
               style={{
                 background: hasMessage
-                  ? "#5B00BD"
+                  ? "#000000"
                   : "rgba(50, 50, 50, 0.2)"
               }}
             >

@@ -1,9 +1,5 @@
-"use client";
-
-import { useRef } from "react";
-import { useInView } from "framer-motion";
-import ProjectCard from "../components/ui/project-card";
-import { TextScramble } from "../components/ui/text-scramble";
+import ProjectCarousel, { type CarouselProject } from "../components/ui/project-carousel";
+import { HEADER_GAP, SECTION_X, SECTION_Y, SectionHeading } from "../components/ui/section-heading";
 
 const sampleDescription1 = [
   "The Bus Tracking System is a responsive web app that helps commuters see live bus locations, routes, and ETA information in a clear, map‑based interface. It aims to reduce uncertainty around arrival times and make daily travel planning smoother on both desktop and mobile.",
@@ -30,95 +26,61 @@ const sampleDescription5 = [
   "Built with Next.js, React, and Tailwind, Nexus focuses on a polished UX with reusable components and consistent styling. It also integrates modern canvas/diagram tooling to keep interactions smooth and fast, even as boards grow in complexity. Overall, the project showcases my ability to combine authentication, UI engineering, and interactive front‑end features into a production‑ready experience.",
 ];
 
-const projects = [
+const projects: CarouselProject[] = [
   {
-    title: "Trowd - Real Time Transit Intelligence Platform",
-    description: sampleDescription1,
-    imageSrc: "/trowd.png",
+    name: "Trowd",
+    tagline: "Real Time Transit Intelligence Platform",
+    description: sampleDescription1[0],
+    image: "/projects/trowd.jpg",
+    imagePosition: "70% 50%",
     sourceUrl: "https://github.com/Crowd-Based-Bus-Tracking-System",
-    variant: "dark" as const,
-    featured: true,
   },
   {
-    title: "CuraNex - AI Demand Forecasting & Inventory Optimization Platform",
-    description: sampleDescription2,
+    name: "CuraNex",
+    tagline: "AI Demand Forecasting & Inventory Optimization Platform",
+    description: sampleDescription2[0],
+    image: "/projects/curanex-v2.jpg",
+    imagePosition: "55% 60%",
     sourceUrl: "https://github.com/CuraNex",
-    variant: "light" as const,
-    featured: false,
   },
   {
-    title: "AcademiTrend - Academic Analytics & Career Prediction Platform",
-    description: sampleDescription3,
+    name: "AcademiTrend",
+    tagline: "Academic Analytics & Career Prediction Platform",
+    description: sampleDescription3[0],
+    image: "/projects/academitrend-v2.jpg",
+    imagePosition: "55% 50%",
     sourceUrl: "https://github.com/HarinDulneth/Acedemi-Trend-API.git",
-    variant: "light" as const,
-    featured: false,
   },
   {
-    title: "CodeMart - Digital Project Marketplace",
-    description: sampleDescription4,
+    name: "CodeMart",
+    tagline: "Digital Project Marketplace",
+    description: sampleDescription4[0],
+    image: "/projects/codemart.jpg",
+    imagePosition: "50% 40%",
     sourceUrl: "https://github.com/HarinDulneth/CodeMart.git",
-    variant: "light" as const,
-    featured: false,
   },
   {
-    title: "Nexus - Project Mangement System",
-    description: sampleDescription5,
+    name: "Nexus",
+    tagline: "Project Management System",
+    description: sampleDescription5[0],
+    image: "/projects/nexus.jpg",
+    imagePosition: "50% 50%",
     sourceUrl: "https://github.com/Nexus-PM-System",
-    variant: "light" as const,
-    featured: false,
   },
 ];
 
 export default function Projects() {
-  const headingRef = useRef(null)
-  const isInView = useInView(headingRef, { amount: 0.5 })
-
   return (
-    <div data-theme="light" className="w-full bg-white py-20 px-4 sm:px-6 lg:px-8">
-      {/* Title */}
-      <div ref={headingRef} className="flex justify-center mb-12">
-        <TextScramble as="h2" className="font-orbitron text-4xl md:text-5xl font-semibold text-black" trigger={isInView}>Projects</TextScramble>
+    <div data-theme="light" className={`w-full bg-[#F8F9FA] ${SECTION_Y}`}>
+      <div className={SECTION_X}>
+        <SectionHeading
+          title="Things I've built"
+          subtitle="From real-time transit tracking to AI demand forecasting. Select a card to read more about each project."
+        />
       </div>
 
-      {/* Projects container */}
-      <div className="mx-auto max-w-7xl space-y-6">
-        {/* Featured project */}
-        <ProjectCard
-          title={projects[0].title}
-          description={projects[0].description}
-          imageSrc={projects[0].imageSrc}
-          sourceUrl={projects[0].sourceUrl}
-          variant={projects[0].variant}
-          featured={projects[0].featured}
-        />
-
-        {/* Two-column row */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {projects.slice(1, 3).map((project, i) => (
-            <ProjectCard
-              key={`row1-${i}`}
-              title={project.title}
-              description={project.description}
-              sourceUrl={project.sourceUrl}
-              variant={project.variant}
-              featured={project.featured}
-            />
-          ))}
-        </div>
-
-        {/* Four-column grid (2x2) — visible on scroll */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {projects.slice(3, 7).map((project, i) => (
-            <ProjectCard
-              key={`row2-${i}`}
-              title={project.title}
-              description={project.description}
-              sourceUrl={project.sourceUrl}
-              variant={project.variant}
-              featured={project.featured}
-            />
-          ))}
-        </div>
+      <div className={HEADER_GAP}>
+        <ProjectCarousel projects={projects} />
       </div>
     </div>
   );

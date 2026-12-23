@@ -1,400 +1,187 @@
-// "use client";
-
-// import React, { useState, useEffect } from "react";
-// import Link from "next/link";
-// import { usePathname } from "next/navigation";
-// import Image from "next/image";
-// import AnimatedSignature from "./animated-signature";
-
-// const Navbar: React.FC = () => {
-//   const [isScrolled, setIsScrolled] = useState(false);
-//   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-//   const pathname = usePathname();
-
-//   useEffect(() => {
-//     const handleScroll = () => {
-//       setIsScrolled(window.scrollY > 20);
-//     };
-
-//     window.addEventListener("scroll", handleScroll);
-//     return () => window.removeEventListener("scroll", handleScroll);
-//   }, []);
-
-//   const navItems = [
-//     { href: "/", label: "Home" },
-//     { href: "/about", label: "About" },
-//     { href: "/projects", label: "Projects" },
-//     { href: "/reviews", label: "Reviews" },
-//     { href: "/contact", label: "Contact" },
-//   ];
-
-//   const isActive = (href: string): boolean => {
-//     if (href === "/") {
-//       return pathname === "/";
-//     }
-//     return pathname.startsWith(href);
-//   };
-
-//   return (
-//     <div className="fixed top-2 sm:top-3 md:top-5 left-2 sm:left-4 md:left-8 lg:left-20 right-2 sm:right-4 md:right-8 lg:right-20 z-50">
-//       <div className="flex items-center justify-between">
-//         {/* Animated Logo/Brand - Hide when scrolled */}
-//         <div
-//           className={`flex-shrink-0 transition-all duration-300 ${
-//             isScrolled ? "opacity-0 pointer-events-none" : "opacity-100"
-//           }`}
-//         >
-//           <AnimatedSignature />
-//         </div>
-
-//         {/* Translucent Navigation Menu - Center when scrolled, else normal position */}
-//         <nav
-//           className={`transition-all duration-300 border border-white/20 ${
-//             isScrolled
-//               ? "bg-white/5 backdrop-blur-2xl mx-auto"
-//               : "bg-white/3 backdrop-blur-xl"
-//           } rounded-full shadow-2xl shadow-black/20`}
-//         >
-//           <div className="hidden md:block">
-//             <div className="flex items-center space-x-6 mx-1 py-1">
-//               {navItems.map((item) => (
-//                 <Link
-//                   key={item.href}
-//                   href={item.href}
-//                   className={`hover:text-white px-5 py-3 rounded-full text-md transition-all duration-200 hover:bg-white/15 ${
-//                     isActive(item.href)
-//                       ? "bg-white text-black font-semibold backdrop-blur-sm scale-y-125 !px-8"
-//                       : "text-white/90"
-//                   }`}
-//                 >
-//                   {item.label}
-//                 </Link>
-//               ))}
-//             </div>
-//           </div>
-
-//           {/* Mobile menu button - Inside nav on mobile */}
-//           <div className="md:hidden px-4 py-3">
-//             <button
-//               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-//               className="text-white hover:text-gray-300 hover:bg-white/10 p-2 rounded-md transition-colors duration-200"
-//             >
-//               <svg
-//                 className="h-6 w-6"
-//                 stroke="currentColor"
-//                 fill="none"
-//                 viewBox="0 0 24 24"
-//               >
-//                 {isMobileMenuOpen ? (
-//                   <path
-//                     strokeLinecap="round"
-//                     strokeLinejoin="round"
-//                     strokeWidth={2}
-//                     d="M6 18L18 6M6 6l12 12"
-//                   />
-//                 ) : (
-//                   <path
-//                     strokeLinecap="round"
-//                     strokeLinejoin="round"
-//                     strokeWidth={2}
-//                     d="M4 6h16M4 12h16M4 18h16"
-//                   />
-//                 )}
-//               </svg>
-//             </button>
-//           </div>
-
-//           {/* Mobile menu dropdown */}
-//           <div
-//             className={`md:hidden absolute top-full left-0 right-0 mt-2 transition-all duration-300 ${
-//               isMobileMenuOpen
-//                 ? "max-h-64 opacity-100 visible"
-//                 : "max-h-0 opacity-0 invisible"
-//             }`}
-//           >
-//             <div className="px-2 pt-2 pb-3 space-y-1 bg-white/5 backdrop-blur-2xl border border-white/20 rounded-2xl shadow-2xl shadow-black/20">
-//               {navItems.map((item) => (
-//                 <Link
-//                   key={item.href}
-//                   href={item.href}
-//                   className={`hover:text-white hover:bg-white/15 block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 ${
-//                     isActive(item.href)
-//                       ? "text-white font-black bg-white/15"
-//                       : "text-white/90"
-//                   }`}
-//                   onClick={() => setIsMobileMenuOpen(false)}
-//                 >
-//                   {item.label}
-//                 </Link>
-//               ))}
-//             </div>
-//           </div>
-//         </nav>
-
-//         {/* CTA Button - Outside navbar - Hide when scrolled */}
-//         <div
-//           className={`flex-shrink-0 transition-all duration-300 ${
-//             isScrolled ? "opacity-0 pointer-events-none" : "opacity-100"
-//           }`}
-//         >
-//           <button className="shadow-[inset_0_0_0_2px_#616467] text-black px-6 py-3 tracking-wider rounded-full text-md font-medium bg-transparent hover:text-black hover:border-white hover:bg-white dark:text-neutral-200 transition duration-200">
-//             Contact
-//           </button>
-//           {/* <button className="px-6 py-3 rounded-full bg-[#FFFFFF] text-md font-medium text-black tracking-wider transform hover:scale-105 hover:bg-[#000000] transition-colors duration-200">
-//             Contact
-//           </button> */}
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default Navbar;
-
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import Image from "next/image";
-import AnimatedSignature from "./animated-signature";
-import AnimatedSVGLogo from "./draw-text";
+import React, { useEffect, useState } from "react";
 
-const Navbar: React.FC = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isLightBg, setIsLightBg] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("home");
-  const pathname = usePathname();
+/*
+ * Site header, modelled on the reference hero: bold wordmark on the left, plain links in the
+ * centre, a black rounded CTA (with a small gradient tile) and two quiet social links on the right.
+ * Transparent over the hero, then a frosted pale bar once the page scrolls.
+ */
+
+const NAV_ITEMS = [
+  { id: "aboutme", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "projects", label: "Projects" },
+  { id: "awards", label: "Awards" },
+  { id: "experience", label: "Experience" },
+];
+
+const GITHUB = "https://github.com/HarinDulneth";
+const LINKEDIN = "https://www.linkedin.com/in/harin-dulneth-1b8455352/";
+
+function scrollToId(id: string) {
+  if (id === "home") window.scrollTo({ top: 0, behavior: "smooth" });
+  else document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+}
+
+function GitHubIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden>
+      <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.87 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.161 22 16.418 22 12c0-5.523-4.477-10-10-10z" />
+    </svg>
+  );
+}
+
+function LinkedInIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden>
+      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+    </svg>
+  );
+}
+
+/** Black rounded CTA */
+function ContactButton({ className = "", onClick }: { className?: string; onClick?: () => void }) {
+  return (
+    <a
+      href="#footer"
+      onClick={(e) => {
+        e.preventDefault();
+        scrollToId("footer");
+        onClick?.();
+      }}
+      className={`h-[52px] items-center justify-center rounded-full bg-black px-6 text-base text-white transition-colors hover:bg-[#3C4043] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black ${className}`}
+    >
+      Get in touch
+    </a>
+  );
+}
+
+export default function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
 
-      // Check for light background sections
-      const lightSections = document.querySelectorAll('[data-theme="light"]');
-      let overLight = false;
-      const navElement = document.getElementById('navbar-container');
-      
-      if (navElement) {
-        const navRect = navElement.getBoundingClientRect();
-        const navCenter = navRect.top + (navRect.height / 2);
-        
-        lightSections.forEach((section) => {
-          const rect = section.getBoundingClientRect();
-          // Adding a small tolerance
-          if (navCenter >= rect.top && navCenter <= rect.bottom) {
-            overLight = true;
-          }
-        });
-      }
-      setIsLightBg(overLight);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    handleScroll(); // Initial check
-    // Intersecion Observer for active section
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: "-40% 0px -40% 0px" } // trigger when section is in the middle of screen
+    // Highlight the section that sits in the middle of the viewport
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-45% 0px -50% 0px" }
     );
-
-    const sections = document.querySelectorAll("section");
-    sections.forEach((section) => observer.observe(section));
-
+    document.querySelectorAll("section[id]").forEach((s) => io.observe(s));
     return () => {
-      window.removeEventListener("scroll", handleScroll);
-      sections.forEach((section) => observer.unobserve(section));
+      window.removeEventListener("scroll", onScroll);
+      io.disconnect();
     };
   }, []);
 
-  const navItems = [
-    { href: "#home", label: "Home", id: "home" },
-    { href: "#aboutme", label: "About", id: "aboutme" },
-    { href: "#skills", label: "Skills", id: "skills" },
-    { href: "#projects", label: "Projects", id: "projects" },
-    { href: "#awards", label: "Awards", id: "awards" },
-    { href: "#experience", label: "Experience", id: "experience" },
-  ];
-
-  const isActive = (id: string): boolean => {
-    return activeSection === id;
-  };
-
   return (
-    <div className="fixed top-2 sm:top-3 md:top-5 left-2 sm:left-4 md:left-8 lg:left-20 right-2 sm:right-4 md:right-8 lg:right-20 z-50">
-      {/* Single Unified Navigation Bar */}
-      <nav
-        id="navbar-container"
-        className={`transition-all duration-300 shadow-2xl shadow-black/20 overflow-hidden backdrop-blur-xl rounded-xl md:rounded-full ${
-          isLightBg ? "bg-black/5 border-none" : "bg-white/3"
-        }`}
-      >
-        {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center justify-between px-4 py-2">
-          {/* Left: Animated Signature */}
-          <div className="flex-shrink-0">
-            <AnimatedSignature isLight={isLightBg} />
-          </div>
-          {/* <div className="flex-shrink-0">
-            <AnimatedSVGLogo 
-              width={50} 
-              height={26} 
-              strokeColor="#00ffff" 
-              strokeWidth={1.2}
-              className="hover:scale-105 transition-transform duration-200"
-            />
-          </div> */}
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-300 ${
+        open
+          ? "bg-[#F4F9FF] shadow-[0_1px_0_rgba(0,0,0,0.06)]"
+          : scrolled
+            ? "bg-[#F4F9FF]/85 shadow-[0_1px_0_rgba(0,0,0,0.06)] backdrop-blur-md"
+            : "bg-transparent"
+      }`}
+    >
+      <div className="relative flex h-16 items-center justify-between px-5 md:h-[88px] md:px-8">
+        {/* Wordmark */}
+        <a
+          href="#home"
+          onClick={(e) => {
+            e.preventDefault();
+            scrollToId("home");
+            setOpen(false);
+          }}
+          className="text-[26px] leading-none font-bold tracking-[-1.2px] text-black md:text-[34px] md:tracking-[-1.6px]"
+          aria-label="Harin Dulneth, back to top"
+        >
+          Harin.
+        </a>
 
-          {/* Center: Navigation Links */}
-          <div className="flex items-center space-x-6">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className={`px-4 py-2 rounded-full text-sm font-orbitron tracking-wider transition-none hover:rounded-none hover:border-b-2 ${
-                  isLightBg 
-                    ? `hover:text-black hover:border-black ${isActive(item.id) ? "text-black border-black" : "text-black/70"}`
-                    : `hover:text-white hover:border-white ${isActive(item.id) ? "text-white border-white" : "text-white/75"}`
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
-
-          {/* Right: Contact Button */}
-          <div className="flex-shrink-0 space-x-6">
-            {/* {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`hover:text-white px-4 py-2 rounded-full text-md transition-all duration-200 hover:bg-white/15 ${
-                  isActive(item.href)
-                    ? "bg-white text-black font-semibold backdrop-blur-sm"
-                    : "text-white/90"
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))} */}
-            <Link
-              href="#footer"
+        {/* Centre links (desktop) */}
+        <nav aria-label="Primary" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-10 lg:flex xl:gap-14">
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
               onClick={(e) => {
                 e.preventDefault();
-                document.getElementById('footer')?.scrollIntoView({ behavior: 'smooth' });
+                scrollToId(item.id);
               }}
-              className={`px-6 py-3 font-orbitron tracking-wider rounded-full text-md font-medium bg-transparent hover:scale-105 transition duration-200 ${
-                isLightBg
-                  ? "text-black hover:bg-black hover:text-white"
-                  : "hover:bg-white hover:text-black dark:text-white/75"
-              } ${isActive("footer") ? (isLightBg ? "text-black font-semibold" : "text-white font-semibold") : ""}`}
+              aria-current={active === item.id ? "location" : undefined}
+              className={`text-base transition-colors hover:text-black ${active === item.id ? "text-black" : "text-black/70"}`}
             >
-              Contact
-            </Link>
-          </div>
-        </div>
+              {item.label}
+            </a>
+          ))}
+        </nav>
 
-        {/* Mobile Navigation */}
-        <div className="md:hidden">
-          {/* Mobile Header */}
-          <div className="flex items-center justify-between pr-4 py-3">
-            {/* Left: Animated Signature */}
-            <div className="flex-shrink-0">
-              <AnimatedSignature isLight={isLightBg} />
-            </div>
-
-            {/* Right: Mobile Menu Button */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className={`p-2 rounded-md transition-colors duration-200 ${
-                isLightBg ? "text-black hover:bg-black/10" : "text-white hover:text-gray-300 hover:bg-white/10"
-              }`}
-            >
-              <svg
-                className="h-6 w-6"
-                stroke="currentColor"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                {isMobileMenuOpen ? (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                ) : (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                )}
-              </svg>
-            </button>
+        {/* Right side */}
+        <div className="flex items-center gap-5 lg:gap-7">
+          <ContactButton className="hidden md:inline-flex" />
+          <div className="hidden items-center gap-4 text-[#5F6368] xl:flex">
+            <a href={GITHUB} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="transition-colors hover:text-black">
+              <GitHubIcon />
+            </a>
+            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="transition-colors hover:text-black">
+              <LinkedInIcon />
+            </a>
           </div>
 
-          {/* Mobile Menu Dropdown */}
-          <div
-            className={`transition-all duration-300 ${
-              isMobileMenuOpen
-                ? "max-h-80 opacity-100 visible"
-                : "max-h-0 opacity-0"
-            }`}
+          {/* Menu button (below 1024px) */}
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            className="grid h-10 w-10 place-items-center rounded-full text-black transition-colors hover:bg-black/5 lg:hidden"
           >
-            <div className="px-4 pb-4 space-y-2">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`block px-3 py-2 rounded-md text-sm font-orbitron tracking-wider font-medium transition-colors duration-200 ${
-                    isLightBg
-                      ? `hover:text-black hover:bg-black/10 ${isActive(item.id) ? "text-black font-semibold bg-black/10" : "text-black/70"}`
-                      : `hover:text-white hover:bg-white/15 ${isActive(item.id) ? "text-white font-semibold bg-white/15" : "text-white/90"}`
-                  }`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth' });
-                    setIsMobileMenuOpen(false);
-                  }}
-                >
-                  {item.label}
-                </Link>
-              ))}
-              {/* Contact Button in Mobile Menu */}
-              <Link
-                href="#footer"
-                className={`text-center block px-6 py-3 mt-3 text-sm font-orbitron tracking-wider rounded-lg font-medium transition duration-200 ${
-                  isLightBg
-                    ? "bg-black/10 text-black hover:bg-black/20"
-                    : "bg-white/75 hover:bg-white dark:text-black"
-                } ${isActive("footer") ? (isLightBg ? "font-semibold" : "bg-white text-black font-semibold") : ""}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById('footer')?.scrollIntoView({ behavior: 'smooth' });
-                  setIsMobileMenuOpen(false);
-                }}
-              >
-                Contact
-              </Link>
-            </div>
-          </div>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+              {open ? <path d="M6 18 18 6M6 6l12 12" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+            </svg>
+          </button>
         </div>
-      </nav>
-    </div>
-  );
-};
+      </div>
 
-export default Navbar;
+      {/* Mobile menu */}
+      <div
+        id="mobile-menu"
+        inert={!open}
+        className={`overflow-hidden transition-[max-height,opacity] duration-300 lg:hidden ${open ? "max-h-[480px] opacity-100" : "max-h-0 opacity-0"}`}
+      >
+        <nav aria-label="Primary" className="flex flex-col px-5 pb-6">
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToId(item.id);
+                setOpen(false);
+              }}
+              className={`border-b border-black/5 py-3 text-xl ${active === item.id ? "text-black" : "text-black/70"}`}
+            >
+              {item.label}
+            </a>
+          ))}
+          <ContactButton className="mt-5 flex w-full md:hidden" onClick={() => setOpen(false)} />
+          <div className="mt-5 flex gap-5 text-[#5F6368]">
+            <a href={GITHUB} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+              <GitHubIcon />
+            </a>
+            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+              <LinkedInIcon />
+            </a>
+          </div>
+        </nav>
+      </div>
+    </header>
+  );
+}

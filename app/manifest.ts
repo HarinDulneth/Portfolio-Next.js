@@ -11,14 +11,21 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#0f172a",
     icons: [
       {
-        src: "/favicon/web-app-manifest-192x192.png",
+        src: "/favicon/harin-mark-192.png",
         sizes: "192x192",
         type: "image/png",
       },
       {
-        src: "/favicon/web-app-manifest-512x512.png",
+        src: "/favicon/harin-mark-512.png",
         sizes: "512x512",
         type: "image/png",
+      },
+      {
+        // Edge to edge, with the mark inside the safe zone, for Android's round and squircle icons
+        src: "/favicon/harin-mark-maskable-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
       },
     ],
   };
