@@ -453,29 +453,34 @@ section[id] {
 
 /* Hero illustration: keep the line art close to 1px wide however much the scene is scaled down */
 .hero-art svg {
-  stroke-width: 1.6;
+  --hero-line: 1.6px;
+  stroke-width: var(--hero-line);
 }
 @media (min-width: 640px) {
   .hero-art svg {
-    stroke-width: 1.4;
+    --hero-line: 1.4px;
   }
 }
 @media (min-width: 1024px) {
   .hero-art svg {
-    stroke-width: 1.2;
+    --hero-line: 1.2px;
   }
 }
 @media (min-width: 1400px) {
   .hero-art svg {
-    stroke-width: 1;
+    --hero-line: 1px;
   }
 }
 
-/* Narrow screens: no cups below 1024px; below 640px the phones and databases tuck in behind the card */
+/* Narrow screens: no cups below 1024px; below 640px the phones tuck in behind the card and the
+   cable's shorter branches reach them there */
 @media (max-width: 1023.98px) {
   .hero-art .hero-cups {
     display: none;
   }
+}
+.hero-art .hero-cable-narrow {
+  display: none;
 }
 @media (max-width: 639.98px) {
   .hero-art .hero-shift-l {
@@ -483,6 +488,12 @@ section[id] {
   }
   .hero-art .hero-shift-r {
     transform: translateX(-95px);
+  }
+  .hero-art .hero-cable-wide {
+    display: none;
+  }
+  .hero-art .hero-cable-narrow {
+    display: inline;
   }
 }
 
@@ -495,7 +506,7 @@ section[id] {
 .hero-art .hero-steam,
 .hero-art .hero-type,
 .hero-art .hero-chat,
-.hero-art .hero-flow {
+.hero-art .hero-charge {
   opacity: 0;
 }
 /* Steam: each wisp grows up out of the cup as one long line, then rises and fades */
@@ -512,9 +523,13 @@ section[id] {
   stroke-dasharray: 1 1;
   stroke-dashoffset: 1;
 }
-/* Data: round dots 12 units apart */
-.hero-art .hero-flow {
-  stroke-dasharray: 0 12;
+/* Charging cable: a tube, i.e. a wide stroke with a core in the page colour; its walls are as thick as the other lines */
+.hero-art .hero-wire {
+  stroke-width: 7px;
+}
+.hero-art .hero-wire-core {
+  stroke: #f4f9ff;
+  stroke-width: calc(7px - 2 * var(--hero-line));
 }
 
 /* Scroll drift: the component sets --hero-p (0 to 1); --k is how far each layer travels */
@@ -537,12 +552,9 @@ section[id] {
   animation: none;
 }
 
-/* Floating */
+/* Floating: the card */
 .hero-art.is-ready .hero-bob {
-  animation: hero-bob 7s ease-in-out var(--fd, 0s) infinite;
-}
-.hero-art.is-ready .hero-bob--card {
-  animation: hero-bob-card 6s ease-in-out 1.2s infinite;
+  animation: hero-bob 6s ease-in-out 1.2s infinite;
 }
 
 /* Steam */
@@ -573,11 +585,9 @@ section[id] {
   animation: hero-chat 8s cubic-bezier(0.2, 0.7, 0.2, 1) calc(2.8s + var(--i, 0) * 0.9s) infinite;
 }
 
-/* Data dots from each database up to its phone */
-.hero-art.is-ready .hero-flow {
-  animation:
-    hero-appear 0.6s ease 2s forwards,
-    hero-flow 1.4s linear 2s infinite;
+/* Charging bolts: fade in once the phones are drawn (the component turns them off and on with the plugs) */
+.hero-art.is-ready .hero-charge {
+  animation: hero-appear 0.5s ease 2.4s forwards;
 }
 
 @keyframes hero-draw {
@@ -596,15 +606,6 @@ section[id] {
   }
 }
 @keyframes hero-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-@keyframes hero-bob-card {
   0%,
   100% {
     transform: translateY(0);
@@ -744,30 +745,27 @@ section[id] {
     transform: none;
   }
 }
-@keyframes hero-flow {
-  to {
-    stroke-dashoffset: -12;
-  }
-}
 @keyframes hero-appear {
   to {
     opacity: 1;
   }
 }
 
-/* Reduced motion: no draw-in, rising, floating or scroll drift; the small in-place loops keep running */
+/* Reduced motion: no draw-in, rising, floating, scroll drift or unplugging (the component stops the
+   plugs); the small in-place loops keep running */
 @media (prefers-reduced-motion: reduce) {
   .hero-art .hero-draw {
     stroke-dashoffset: 0;
   }
-  .hero-art .hero-rise {
+  .hero-art .hero-rise,
+  .hero-art .hero-charge {
     opacity: 1;
   }
   .hero-art.is-ready .hero-draw,
   .hero-art.is-ready .hero-rise,
   .hero-art.is-ready .hero-bob,
-  .hero-art.is-ready .hero-bob--card,
-  .hero-art.is-ready .hero-sway {
+  .hero-art.is-ready .hero-sway,
+  .hero-art.is-ready .hero-charge {
     animation: none;
   }
 }
